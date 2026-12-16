@@ -1,0 +1,206 @@
+id: prefer-inspect-err
+snapshots:
+  "fn fetch_page() {\n    let body = client.get(url).map_err(|err| {\n        tracing::error!(?err, \"request failed\");\n        FetchError::Request\n    });\n}\n":
+    labels:
+    - source: |-
+        client.get(url).map_err(|err| {
+                tracing::error!(?err, "request failed");
+                FetchError::Request
+            })
+      style: primary
+      start: 33
+      end: 148
+    - source: map_err
+      style: secondary
+      start: 49
+      end: 56
+    - source: client.get(url).map_err
+      style: secondary
+      start: 33
+      end: 56
+    - source: tracing::error!(?err, "request failed")
+      style: secondary
+      start: 73
+      end: 112
+    - source: tracing::error!(?err, "request failed");
+      style: secondary
+      start: 73
+      end: 113
+    - source: |-
+        {
+                tracing::error!(?err, "request failed");
+                FetchError::Request
+            }
+      style: secondary
+      start: 63
+      end: 147
+    - source: |-
+        |err| {
+                tracing::error!(?err, "request failed");
+                FetchError::Request
+            }
+      style: secondary
+      start: 57
+      end: 147
+    - source: |-
+        |err| {
+                tracing::error!(?err, "request failed");
+                FetchError::Request
+            }
+      style: secondary
+      start: 57
+      end: 147
+  "fn fetch_page() {\n    let header = response.header(\"etag\").ok_or_else(|| {\n        // Every cached page must carry an etag.\n        tracing::warn!(\"response carried no etag\");\n        FetchError::missing_etag()\n    });\n}\n":
+    labels:
+    - source: |-
+        response.header("etag").ok_or_else(|| {
+                // Every cached page must carry an etag.
+                tracing::warn!("response carried no etag");
+                FetchError::missing_etag()
+            })
+      style: primary
+      start: 35
+      end: 217
+    - source: ok_or_else
+      style: secondary
+      start: 59
+      end: 69
+    - source: response.header("etag").ok_or_else
+      style: secondary
+      start: 35
+      end: 69
+    - source: tracing::warn!("response carried no etag")
+      style: secondary
+      start: 132
+      end: 174
+    - source: tracing::warn!("response carried no etag");
+      style: secondary
+      start: 132
+      end: 175
+    - source: |-
+        {
+                // Every cached page must carry an etag.
+                tracing::warn!("response carried no etag");
+                FetchError::missing_etag()
+            }
+      style: secondary
+      start: 73
+      end: 216
+    - source: |-
+        || {
+                // Every cached page must carry an etag.
+                tracing::warn!("response carried no etag");
+                FetchError::missing_etag()
+            }
+      style: secondary
+      start: 70
+      end: 216
+    - source: |-
+        || {
+                // Every cached page must carry an etag.
+                tracing::warn!("response carried no etag");
+                FetchError::missing_etag()
+            }
+      style: secondary
+      start: 70
+      end: 216
+  "fn fetch_page() {\n    let header = response.header(\"etag\").ok_or_else(|| {\n        tracing::warn!(\"response carried no etag\");\n        FetchError::missing_etag()\n    });\n}\n":
+    labels:
+    - source: |-
+        response.header("etag").ok_or_else(|| {
+                tracing::warn!("response carried no etag");
+                FetchError::missing_etag()
+            })
+      style: primary
+      start: 35
+      end: 168
+    - source: ok_or_else
+      style: secondary
+      start: 59
+      end: 69
+    - source: response.header("etag").ok_or_else
+      style: secondary
+      start: 35
+      end: 69
+    - source: tracing::warn!("response carried no etag")
+      style: secondary
+      start: 83
+      end: 125
+    - source: tracing::warn!("response carried no etag");
+      style: secondary
+      start: 83
+      end: 126
+    - source: |-
+        {
+                tracing::warn!("response carried no etag");
+                FetchError::missing_etag()
+            }
+      style: secondary
+      start: 73
+      end: 167
+    - source: |-
+        || {
+                tracing::warn!("response carried no etag");
+                FetchError::missing_etag()
+            }
+      style: secondary
+      start: 70
+      end: 167
+    - source: |-
+        || {
+                tracing::warn!("response carried no etag");
+                FetchError::missing_etag()
+            }
+      style: secondary
+      start: 70
+      end: 167
+  "fn fetch_page() {\n    let timeout = parse_seconds(raw).map_err(|_| {\n        tracing::info!(?raw, \"timeout is not a number\");\n        FetchError::Timeout\n    });\n}\n":
+    labels:
+    - source: |-
+        parse_seconds(raw).map_err(|_| {
+                tracing::info!(?raw, "timeout is not a number");
+                FetchError::Timeout
+            })
+      style: primary
+      start: 36
+      end: 160
+    - source: map_err
+      style: secondary
+      start: 55
+      end: 62
+    - source: parse_seconds(raw).map_err
+      style: secondary
+      start: 36
+      end: 62
+    - source: tracing::info!(?raw, "timeout is not a number")
+      style: secondary
+      start: 77
+      end: 124
+    - source: tracing::info!(?raw, "timeout is not a number");
+      style: secondary
+      start: 77
+      end: 125
+    - source: |-
+        {
+                tracing::info!(?raw, "timeout is not a number");
+                FetchError::Timeout
+            }
+      style: secondary
+      start: 67
+      end: 159
+    - source: |-
+        |_| {
+                tracing::info!(?raw, "timeout is not a number");
+                FetchError::Timeout
+            }
+      style: secondary
+      start: 63
+      end: 159
+    - source: |-
+        |_| {
+                tracing::info!(?raw, "timeout is not a number");
+                FetchError::Timeout
+            }
+      style: secondary
+      start: 63
+      end: 159

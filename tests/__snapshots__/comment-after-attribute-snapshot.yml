@@ -1,0 +1,12 @@
+id: comment-after-attribute
+snapshots:
+  "#[allow(unused)]\n// Kept for the old file format.\nfn legacy_reader() {}\n":
+    labels:
+    - source: // Kept for the old file format.
+      style: primary
+      start: 17
+      end: 49
+    - source: "#[allow(unused)]"
+      style: secondary
+      start: 0
+      end: 16

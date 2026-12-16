@@ -1,0 +1,27 @@
+id: solid-cleanup-outside-forbidden-scopes-typescript
+valid:
+  - |
+    export function useResizeListener(onResize: () => void) {
+      onSettled(() => {
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+      });
+    }
+  - |
+    export function autosave() {
+      const timer = setInterval(saveDraft, 5000);
+      onCleanup(() => clearInterval(timer));
+    }
+invalid:
+  - |
+    export function useResizeListener(onResize: () => void) {
+      onSettled(() => {
+        window.addEventListener("resize", onResize);
+        onCleanup(() => window.removeEventListener("resize", onResize));
+      });
+    }
+  - |
+    createTrackedEffect(() => {
+      const timer = setInterval(saveDraft, 5000);
+      onCleanup(() => clearInterval(timer));
+    });

@@ -1,0 +1,26 @@
+id: no-decorative-comments
+snapshots:
+  "// -- Step one: read the settings file\nfn read_settings() {}\n":
+    labels:
+    - source: "// -- Step one: read the settings file"
+      style: primary
+      start: 0
+      end: 38
+  "// --- Validation ---\nfn validate() {}\n":
+    labels:
+    - source: // --- Validation ---
+      style: primary
+      start: 0
+      end: 21
+  "// ================\nfn separated() {}\n":
+    labels:
+    - source: // ================
+      style: primary
+      start: 0
+      end: 19
+  "// ── merge_default_settings ───────────────────────────────\nfn merge_default_settings() {}\n":
+    labels:
+    - source: // ── merge_default_settings ───────────────────────────────
+      style: primary
+      start: 0
+      end: 126

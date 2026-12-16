@@ -1,0 +1,97 @@
+id: solid-settled-callback-creates-no-computation-typescript
+valid:
+  # The computation lives in the component body and reads a signal that onSettled fills.
+  - |
+    function ColorWheel() {
+      const [ctx, setCtx] = createSignal<CanvasRenderingContext2D>();
+      createEffect(
+        () => [ctx(), hue()] as const,
+        ([ctx, hue]) => ctx && paintWheel(ctx, hue)
+      );
+      onSettled(() => setCtx(wheel.getContext("2d") ?? undefined));
+    }
+  # A signal from a plain value is no computation.
+  - |
+    function LikeButton() {
+      onSettled(() => {
+        const [likes, setLikes] = createSignal(0);
+        heart.addEventListener("click", () => setLikes(total => total + 1));
+      });
+    }
+  # A nested function may run later or under another owner.
+  - |
+    function Gallery(owner) {
+      onSettled(() => {
+        runWithOwner(owner, () => createMemo(countPhotos));
+        grid.addEventListener("scroll", () => createRoot(loadMore));
+      });
+    }
+  # onSettled outside a component or hook may run with no owner.
+  - |
+    onSettled(() => {
+      dispose = createRoot(startSync);
+    });
+  - |
+    let dispose: (() => void) | undefined;
+    function onSubmit() {
+      onSettled(() => {
+        dispose = createRoot(teardown => teardown);
+      });
+    }
+  # A tracked effect that creates nothing.
+  - |
+    createTrackedEffect(() => {
+      badge.textContent = String(unread());
+    });
+  # A class body inside a tracked effect is left to the runtime check.
+  - |
+    createTrackedEffect(() => {
+      class Message {
+        preview = createMemo(readPreview);
+      }
+      makeMessage = () => runWithOwner(owner, () => new Message());
+    });
+invalid:
+  - |
+    function ColorWheel() {
+      onSettled(() => {
+        const ctx = wheel.getContext("2d");
+        createTrackedEffect(() => paintWheel(ctx, hue()));
+      });
+    }
+  - |
+    function Cart() {
+      onSettled(function () {
+        if (loaded) {
+          const total = createMemo(() => price() * quantity());
+        }
+      });
+    }
+  - |
+    createTrackedEffect(() => {
+      createEffect(
+        () => query(),
+        query => search(query)
+      );
+    });
+  - |
+    function TodoEditor(props) {
+      onSettled(() => {
+        const [title] = createSignal(() => props.title);
+      });
+    }
+  - |
+    function SearchBox(props) {
+      onSettled(() => {
+        const pending = createDeferred(() => props.term);
+      });
+    }
+  # A leading comment does not hide a function argument.
+  - |
+    createTrackedEffect(() => {
+      createSignal(/* Seed from the current filter. */ () => props.filter);
+    });
+  - |
+    export const useTitle = props => {
+      onSettled(() => createMemo(() => props.title));
+    };

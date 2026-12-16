@@ -1,0 +1,25 @@
+id: no-decorative-comments
+valid:
+  - |
+    // Step one: read the settings file
+    fn read_settings() {}
+  # Command-line flags are not separators.
+  - |
+    // --release --locked builds the shipped binary.
+    fn build_flags() {}
+  - |
+    /// Try it with: `cargo run -- --verbose`.
+    fn documented_flags() {}
+invalid:
+  - |
+    // -- Step one: read the settings file
+    fn read_settings() {}
+  - |
+    // --- Validation ---
+    fn validate() {}
+  - |
+    // ================
+    fn separated() {}
+  - |
+    // ── merge_default_settings ───────────────────────────────
+    fn merge_default_settings() {}

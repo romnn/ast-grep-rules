@@ -1,0 +1,71 @@
+id: no-props-spread-after-attribute
+valid:
+  # Props are spread first, so the explicit photo takes precedence.
+  - |
+    function Gallery(props: GalleryProps) {
+      return <For each={props.photos}>{photo => <Thumbnail {...props} photo={photo} />}</For>;
+    }
+  - |
+    const Swatch = (props: SwatchProps) => <ColorChip {...props} size={chipSize} />;
+  # Only named fields are passed on.
+  - |
+    function Gallery(props: GalleryProps) {
+      return <Thumbnail caption={props.caption} photo={props.cover} />;
+    }
+  # A `splitProps` rest no longer holds the keys the component sets itself.
+  - |
+    function SearchBox(props: SearchBoxProps) {
+      const [own, others] = splitProps(props, ["placeholder"]);
+      return <input placeholder={own.placeholder ?? "Search"} {...others} />;
+    }
+  # A rest pulled out by destructuring, React style.
+  - |
+    const Hint = ({ tone, ...props }: HintProps) => <Text tone={tone} {...props} />;
+  # Spreading a single field differs from spreading all props.
+  - |
+    function Toggle(props: ToggleProps) {
+      return <input type="checkbox" {...props.checkboxAttrs} />;
+    }
+  # React's `key` is no prop, so it sits before the spread.
+  - |
+    function TodoList(props: TodoListProps) {
+      return props.todos.map((todo, position) => <TodoRow key={position} {...todo} />);
+    }
+  # In Kobalte's `as` callback the trigger's props must come last.
+  - |
+    function SettingsMenu(props: SettingsMenuProps) {
+      return (
+        <TooltipTrigger
+          as={(tooltipProps: TooltipTriggerProps) => <IconButton size="sm" {...tooltipProps} />}
+        />
+      );
+    }
+  - |
+    const Menu = () => <SelectTrigger as={props => <IconButton label="Open" {...props} />} />;
+  # Nothing explicit precedes the spread.
+  - |
+    const Frame = (props: FrameProps) => <Dialog.Content {...props} />;
+invalid:
+  # Each thumbnail forwards props that may already carry a photo.
+  - |
+    function Gallery(props: GalleryProps) {
+      return <For each={props.photos}>{photo => <Thumbnail photo={photo} {...props} />}</For>;
+    }
+  - |
+    const Swatch = (props: SwatchProps) => <ColorChip size={chipSize} {...props} />;
+  - |
+    export function Avatar(props: AvatarProps) {
+      return <Image rounded={true} {...props} />;
+    }
+  - |
+    function ChatLog(props: ChatLogProps) {
+      return <For each={props.messages}>{message => <Bubble message={message} {...props} />}</For>;
+    }
+  # Any parameter name counts.
+  - |
+    const cards = recipes.map(recipe => <Card heading="Recipe" {...recipe} />);
+  # The enclosing component's props are its own even inside an `as` callback.
+  - |
+    function SettingsMenu(props: SettingsMenuProps) {
+      return <SelectTrigger as={(inner: SelectTriggerProps) => <IconButton label="Open" {...props} />} />;
+    }

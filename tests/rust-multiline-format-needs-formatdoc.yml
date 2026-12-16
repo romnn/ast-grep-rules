@@ -1,0 +1,26 @@
+id: rust-multiline-format-needs-formatdoc
+valid:
+  - |
+    fn invoice(customer: &str) {
+        let text = formatdoc!("
+            billed to {customer}
+            thank you
+        ");
+    }
+  # The multiline literal is an argument, not the template.
+  - |
+    fn invoice() {
+        let text = format!("{}", "billed
+    paid");
+    }
+invalid:
+  - |
+    fn invoice(customer: &str) {
+        let text = format!("billed to {customer}
+    thank you");
+    }
+  - |
+    fn invoice(customer: &str) {
+        let text = std::format!(r#"billed to {customer}
+    thank you"#);
+    }

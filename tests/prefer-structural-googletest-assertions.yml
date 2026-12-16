@@ -1,0 +1,15 @@
+id: prefer-structural-googletest-assertions
+valid:
+  - |
+    fn polygon(sides: Vec<f64>) {
+        assert_that!(sides, contains(eq(&2.5)));
+    }
+invalid:
+  - |
+    fn polygon(sides: Vec<f64>) {
+        assert_that!(sides.iter().any(|side| *side == 2.5), eq(true));
+    }
+  - |
+    fn polygon(sides: Vec<f64>) {
+        assert_that!(sides.iter().all(|side| *side < 10.0), is_true());
+    }

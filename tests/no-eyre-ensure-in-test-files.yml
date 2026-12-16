@@ -1,0 +1,31 @@
+id: no-eyre-ensure-in-test-files
+valid:
+  # The matcher form is what the rule asks for.
+  - |
+    fn area(width: f64, height: f64) -> eyre::Result<()> {
+        assert_that!(width * height, gt(0.0));
+        Ok(())
+    }
+  # Another crate's `ensure!` is out of scope.
+  - |
+    fn area(width: f64, height: f64) -> anyhow::Result<()> {
+        anyhow::ensure!(width * height > 0.0, "a shape needs an area");
+        Ok(())
+    }
+invalid:
+  # Qualified, imported and through `color_eyre`.
+  - |
+    fn radius(circle: f64) -> eyre::Result<()> {
+        eyre::ensure!(circle > 0.0, "a circle needs a radius");
+        Ok(())
+    }
+  - |
+    fn radius(circle: f64) -> eyre::Result<()> {
+        ensure!(circle > 0.0, "a circle needs a radius");
+        Ok(())
+    }
+  - |
+    fn radius(circle: f64) -> eyre::Result<()> {
+        color_eyre::eyre::ensure!(circle > 0.0, "a circle needs a radius");
+        Ok(())
+    }

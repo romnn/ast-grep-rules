@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+name: ci
+on:
+    push:
+        branches: [main]
+    pull_request:
+        types: [opened, synchronize, reopened]
+    workflow_call:
+
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+env:
+    MISE_GITHUB_TOKEN: ${{ github.token }}
+    MISE_AUTO_INSTALL: "0"
+    MISE_HTTP_RETRIES: "12"
+
+jobs:
+    # One runner per grammar library, each loading the one cross-compiled for its platform.
+    test:
+        strategy:
+            fail-fast: false
+            matrix:
+                os:
+                    - ubuntu-24.04 # x86_64-unknown-linux-gnu
+                    - ubuntu-24.04-arm # aarch64-unknown-linux-gnu
+                    - macos-15-intel # x86_64-apple-darwin
+                    - macos-latest # aarch64-apple-darwin
+                    - windows-latest # x86_64-pc-windows-msvc
+        runs-on: ${{ matrix.os }}
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+            - uses: jdx/mise-action@v5
+              with:
+                  auto_update: true
+                  install: false
+                  cache: true
+                  env: false
+            - run: mise install task ast-grep
+            - name: Test the rules
+              run: task test
+            - name: Install the packs from the release archive
+              if: runner.os == 'Linux'
+              run: task test:install
+
+    grammars:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+            - uses: jdx/mise-action@v5
+              with:
+                  auto_update: true
+                  install: false
+                  cache: true
+                  env: false
+            - run: mise install task zig
+            - name: Rebuild the grammars and compare them with the committed libraries
+              run: task grammars:check

@@ -1,0 +1,68 @@
+id: no-eyre-bail-assertion-in-test-files
+valid:
+  # The matcher form is what the rule asks for.
+  - |
+    fn row_count(rows: usize) -> eyre::Result<()> {
+        assert_that!(rows, eq(3));
+        Ok(())
+    }
+  # A `let .. else` that bails is not an assertion.
+  - |
+    fn header(line: Option<&str>) -> eyre::Result<()> {
+        let Some(header) = line else {
+            eyre::bail!("the CSV file has no header line");
+        };
+        Ok(())
+    }
+  # A match arm that bails on an unexpected success.
+  - |
+    fn rejects_bad_field() -> eyre::Result<()> {
+        match "abc".parse::<f64>() {
+            Ok(_) => eyre::bail!("a non-numeric field should not parse"),
+            Err(_) => Ok(()),
+        }
+    }
+  # An `else` branch that bails.
+  - |
+    fn delimiter(byte: u8) -> eyre::Result<()> {
+        if byte == b',' {
+            Ok(())
+        } else {
+            eyre::bail!("only comma-separated input is supported")
+        }
+    }
+  # An `if let` that destructures.
+  - |
+    fn trailing(field: Option<&str>) -> eyre::Result<()> {
+        if let Some(field) = field {
+            eyre::bail!("no trailing field expected, got {field}");
+        }
+        Ok(())
+    }
+invalid:
+  # A guard that bails, with and without a trailing semicolon.
+  - |
+    fn row_count(rows: usize) -> eyre::Result<()> {
+        if rows != 3 {
+            eyre::bail!("the file should hold three rows");
+        }
+        Ok(())
+    }
+  - |
+    fn row_count(rows: usize) -> eyre::Result<()> {
+        if rows != 3 {
+            eyre::bail!("the file should hold three rows")
+        }
+        Ok(())
+    }
+  # The guard of an `else if`.
+  - |
+    fn columns(width: usize) -> eyre::Result<()> {
+        if width == 4 {
+            Ok(())
+        } else if width == 0 {
+            eyre::bail!("a row needs at least one column");
+        } else {
+            Ok(())
+        }
+    }

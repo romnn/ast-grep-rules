@@ -1,0 +1,44 @@
+id: prefer-eyre-result
+snapshots:
+  "fn open_cart() -> Result<Cart, eyre::Report> {\n    restore_cart()\n}\n":
+    fixed: |
+      fn open_cart() -> eyre::Result<Cart> {
+          restore_cart()
+      }
+    labels:
+    - source: Result<Cart, eyre::Report>
+      style: primary
+      start: 18
+      end: 44
+  "fn open_cart() -> std::result::Result<Cart, eyre::Report> {\n    restore_cart()\n}\n":
+    fixed: |
+      fn open_cart() -> eyre::Result<Cart> {
+          restore_cart()
+      }
+    labels:
+    - source: std::result::Result<Cart, eyre::Report>
+      style: primary
+      start: 18
+      end: 57
+  "fn price_all(items: Vec<Item>) -> eyre::Result<Vec<Price>> {\n    items.into_iter().map(price).collect::<Result<Vec<_>, eyre::Report>>()\n}\n":
+    fixed: |
+      fn price_all(items: Vec<Item>) -> eyre::Result<Vec<Price>> {
+          items.into_iter().map(price).collect::<eyre::Result<Vec<_>>>()
+      }
+    labels:
+    - source: Result<Vec<_>, eyre::Report>
+      style: primary
+      start: 104
+      end: 132
+  "impl<V> Bridge<V> for Result<V, eyre::Report> {\n    fn bridge(self) -> Result<V, anyhow::Error> {\n        self.map_err(Into::into)\n    }\n}\n":
+    fixed: |
+      impl<V> Bridge<V> for eyre::Result<V> {
+          fn bridge(self) -> Result<V, anyhow::Error> {
+              self.map_err(Into::into)
+          }
+      }
+    labels:
+    - source: Result<V, eyre::Report>
+      style: primary
+      start: 22
+      end: 45

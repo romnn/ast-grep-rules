@@ -1,0 +1,11 @@
+id: doc-after-attribute
+valid:
+  - |
+    /// Returns the circle's area.
+    #[inline]
+    fn area() -> f64 { 3.14 }
+invalid:
+  - |
+    #[inline]
+    /// Returns the circle's area.
+    fn area() -> f64 { 3.14 }

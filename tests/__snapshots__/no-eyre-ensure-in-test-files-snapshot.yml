@@ -1,0 +1,32 @@
+id: no-eyre-ensure-in-test-files
+snapshots:
+  "fn radius(circle: f64) -> eyre::Result<()> {\n    color_eyre::eyre::ensure!(circle > 0.0, \"a circle needs a radius\");\n    Ok(())\n}\n":
+    labels:
+    - source: color_eyre::eyre::ensure!(circle > 0.0, "a circle needs a radius")
+      style: primary
+      start: 49
+      end: 115
+    - source: color_eyre::eyre::ensure
+      style: secondary
+      start: 49
+      end: 73
+  "fn radius(circle: f64) -> eyre::Result<()> {\n    ensure!(circle > 0.0, \"a circle needs a radius\");\n    Ok(())\n}\n":
+    labels:
+    - source: ensure!(circle > 0.0, "a circle needs a radius")
+      style: primary
+      start: 49
+      end: 97
+    - source: ensure
+      style: secondary
+      start: 49
+      end: 55
+  "fn radius(circle: f64) -> eyre::Result<()> {\n    eyre::ensure!(circle > 0.0, \"a circle needs a radius\");\n    Ok(())\n}\n":
+    labels:
+    - source: eyre::ensure!(circle > 0.0, "a circle needs a radius")
+      style: primary
+      start: 49
+      end: 103
+    - source: eyre::ensure
+      style: secondary
+      start: 49
+      end: 61

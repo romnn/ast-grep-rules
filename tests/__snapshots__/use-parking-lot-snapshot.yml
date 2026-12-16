@@ -1,0 +1,20 @@
+id: use-parking-lot
+snapshots:
+  "fn add_todo(todos: &std::sync::Mutex<Vec<Todo>>, todo: Todo) {\n    let mut list = todos.lock().unwrap();\n    list.push(todo);\n}\n":
+    labels:
+    - source: todos.lock().unwrap()
+      style: primary
+      start: 82
+      end: 103
+  "fn clear_todos(todos: &std::sync::RwLock<Vec<Todo>>) {\n    let mut list = todos.write().unwrap_or_else(PoisonError::into_inner);\n    list.clear();\n}\n":
+    labels:
+    - source: todos.write().unwrap_or_else(PoisonError::into_inner)
+      style: primary
+      start: 74
+      end: 127
+  "fn count_todos(todos: &std::sync::RwLock<Vec<Todo>>) -> usize {\n    let list = todos.read().expect(\"todo list poisoned\");\n    list.len()\n}\n":
+    labels:
+    - source: todos.read().expect("todo list poisoned")
+      style: primary
+      start: 79
+      end: 120

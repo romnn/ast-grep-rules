@@ -1,0 +1,15 @@
+id: no-diesel-sql-query
+valid:
+  - |
+    fn products() {
+        let query = schema::products::table.select(schema::products::name);
+    }
+invalid:
+  - |
+    fn products() {
+        let query = diesel::sql_query("SELECT name FROM products");
+    }
+  - |
+    fn products() {
+        let query = diesel::dsl::sql_query("SELECT name FROM products");
+    }

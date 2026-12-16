@@ -1,0 +1,12 @@
+id: rust-concat-lines-need-indoc
+valid:
+  - |
+    fn header() { let row = concat!("name", ",price"); }
+  - |
+    const HEADER: &str = indoc! {"
+        name
+        price
+    "};
+invalid:
+  - |
+    fn header() { let rows = concat!("name\n", "price\n"); }

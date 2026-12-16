@@ -1,0 +1,20 @@
+id: panic-expectation-ignore-needs-reason
+valid:
+  - |
+    // Each square index stays below the board size, which every branch of the function checks.
+    // ast-grep-ignore: panic-expectation-on-the-panicking-line
+    #[expect(clippy::indexing_slicing, reason = "indices stay below the board size")]
+    fn squares() {}
+  - |
+    // ast-grep-ignore: no-explicit-drop
+    drop(entries);
+invalid:
+  - |
+    // ast-grep-ignore: panic-expectation-on-the-panicking-line
+    #[expect(clippy::indexing_slicing, reason = "indices stay below the board size")]
+    fn squares() {}
+  - |
+    // ast-grep-ignore: no-explicit-drop
+    // ast-grep-ignore: panic-expectation-on-the-panicking-line
+    #[expect(clippy::unwrap_used, reason = "y")]
+    fn abort() {}

@@ -1,0 +1,33 @@
+id: solid-show-child-reads-accessor-once
+language: Tsx
+severity: error
+message: "A non-keyed <Show> or <Match> child function reads its accessor once, while it sets up."
+note: >-
+  Solid calls the child function once, untracked, each time the condition turns truthy, so a value
+  read from the accessor outside JSX keeps its first result while the condition stays truthy. Read
+  it inside JSX, such as `{p => <>{label(p())}</>}`, or pass the accessor on uncalled.
+rule:
+  kind: arrow_function
+  any:
+    - has: { field: parameter, pattern: $ACCESSOR }
+    - has: { field: parameters, has: { kind: required_parameter, has: { pattern: $ACCESSOR } } }
+  inside:
+    kind: jsx_expression
+    inside:
+      kind: jsx_element
+      has:
+        field: open_tag
+        all:
+          - has: { field: name, regex: "^(Show|Match)$" }
+          # A keyed `Show` calls the child again for every new value.
+          - not: { has: { kind: jsx_attribute, regex: "^keyed(=\\{true\\})?$" } }
+  has:
+    pattern: $ACCESSOR()
+    # A read inside JSX or a nested function runs later, in a tracked scope of its own.
+    stopBy:
+      any:
+        - kind: jsx_expression
+        - kind: arrow_function
+        - kind: function_expression
+        - kind: function_declaration
+        - kind: method_definition

@@ -1,0 +1,8 @@
+id: ignore-needs-reason
+snapshots:
+  "#[ignore]\n#[test]\nfn downloads_archive() {}\n":
+    labels:
+    - source: "#[ignore]"
+      style: primary
+      start: 0
+      end: 9

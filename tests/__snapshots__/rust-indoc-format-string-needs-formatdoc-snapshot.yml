@@ -1,0 +1,38 @@
+id: rust-indoc-format-string-needs-formatdoc
+snapshots:
+  "fn greet() { eprint!(indoc! {\"\n    hello {name}\n\"}); }\n":
+    labels:
+    - source: |-
+        eprint!(indoc! {"
+            hello {name}
+        "})
+      style: primary
+      start: 13
+      end: 51
+  "fn greet() { let text = format!(indoc! {\"\n    hello {name}\n\"}); }\n":
+    labels:
+    - source: |-
+        format!(indoc! {"
+            hello {name}
+        "})
+      style: primary
+      start: 24
+      end: 62
+  "fn greet() { let text = std::format!(indoc::indoc! {\"\n    hello {name}\n\"}); }\n":
+    labels:
+    - source: |-
+        std::format!(indoc::indoc! {"
+            hello {name}
+        "})
+      style: primary
+      start: 24
+      end: 74
+  "fn greet() { write!(&mut buf, indoc::indoc! {\"\n    hello {}\n\"}, name).unwrap(); }\n":
+    labels:
+    - source: |-
+        write!(&mut buf, indoc::indoc! {"
+            hello {}
+        "}, name)
+      style: primary
+      start: 13
+      end: 69

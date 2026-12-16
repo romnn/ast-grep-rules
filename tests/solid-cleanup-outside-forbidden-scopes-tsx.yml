@@ -1,0 +1,92 @@
+id: solid-cleanup-outside-forbidden-scopes-tsx
+valid:
+  # onSettled returns its cleanup.
+  - |
+    function ThemeToggle() {
+      onSettled(() => {
+        media.addEventListener("change", onSchemeChange);
+        return () => media.removeEventListener("change", onSchemeChange);
+      });
+    }
+  # The component registers the ref's cleanup on itself.
+  - |
+    function PhotoTile() {
+      const watcher = new IntersectionObserver(reveal);
+      onCleanup(() => watcher.disconnect());
+      return <img ref={img => watcher.observe(img)} />;
+    }
+  # A ref produced by a call is not a ref callback.
+  - |
+    function ChatWindow() {
+      return (
+        <section
+          ref={(() => {
+            onCleanup(unsubscribe);
+            return section => subscribe(section);
+          })()}
+        />
+      );
+    }
+  # A component's ref is not a native element's.
+  - |
+    const picker = <ColorPicker ref={picker => onCleanup(() => detach(picker))} />;
+  # A nested function may run under another owner.
+  - |
+    function Gallery(owner) {
+      onSettled(() => runWithOwner(owner, () => onCleanup(stopSlideshow)));
+    }
+  - |
+    const form = (
+      <ui.SettingsForm
+        ref={() => {
+          onCleanup(resetForm);
+        }}
+      />
+    );
+  # onSettled outside a component or hook may run with no owner.
+  - |
+    function onSearch() {
+      onSettled(() => {
+        onCleanup(cancelSearch);
+      });
+    }
+invalid:
+  - |
+    function ThemeToggle() {
+      onSettled(() => {
+        media.addEventListener("change", onSchemeChange);
+        onCleanup(() => media.removeEventListener("change", onSchemeChange));
+      });
+    }
+  - |
+    createTrackedEffect(() => {
+      const ticker = setInterval(refreshClock, 500);
+      onCleanup(() => clearInterval(ticker));
+    });
+  # A native element's ref callback, directly, in a conditional, or in an array.
+  - |
+    const tile = (
+      <img
+        ref={img => {
+          watcher.observe(img);
+          onCleanup(() => watcher.unobserve(img));
+        }}
+      />
+    );
+  - |
+    const tile = (
+      <img
+        ref={
+          lazy()
+            ? img => {
+                onCleanup(() => watcher.unobserve(img));
+              }
+            : undefined
+        }
+      />
+    );
+  - |
+    const tile = <img ref={[props.ref, img => onCleanup(() => watcher.unobserve(img))]} />;
+  # A custom element is native too.
+  - |
+    const chat = <chat-window ref={node => onCleanup(() => detach(node))} />;

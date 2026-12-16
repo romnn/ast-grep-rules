@@ -1,0 +1,43 @@
+id: panic-expectation-on-the-panicking-line
+valid:
+  - |
+    fn color(&self) -> Color {
+        let code = self.raw();
+        #[expect(clippy::unwrap_used, reason = "the palette stores only known codes")]
+        let color = Color::from_code(code).unwrap();
+        color
+    }
+  - |
+    #[expect(clippy::too_many_arguments, reason = "mirrors the drawing call")]
+    fn draw() {}
+  - |
+    #[inline]
+    fn area() -> f64 {
+        2.0
+    }
+invalid:
+  - |
+    #[expect(clippy::unwrap_used, reason = "the palette stores only known codes")]
+    fn color(&self) -> Color {
+        Color::from_code(self.raw()).unwrap()
+    }
+  - |
+    #[inline]
+    #[expect(
+        clippy::expect_used,
+        reason = "spread over several lines on a function"
+    )]
+    pub fn last(&self) -> char {
+        self.letters.last().copied().expect("letters is never empty")
+    }
+  - |
+    #[expect(clippy::indexing_slicing, reason = "covers every method of the impl")]
+    impl Board {
+        fn square(&self) -> u8 {
+            self.squares[4]
+        }
+    }
+  - |
+    #[cfg(test)]
+    #[expect(clippy::panic, reason = "covers the whole test module")]
+    mod tests {}

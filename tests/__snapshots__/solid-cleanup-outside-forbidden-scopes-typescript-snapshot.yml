@@ -1,0 +1,92 @@
+id: solid-cleanup-outside-forbidden-scopes-typescript
+snapshots:
+  "createTrackedEffect(() => {\n  const timer = setInterval(saveDraft, 5000);\n  onCleanup(() => clearInterval(timer));\n});\n":
+    labels:
+    - source: onCleanup(() => clearInterval(timer))
+      style: primary
+      start: 76
+      end: 113
+    - source: createTrackedEffect
+      style: secondary
+      start: 0
+      end: 19
+    - source: |-
+        createTrackedEffect(() => {
+          const timer = setInterval(saveDraft, 5000);
+          onCleanup(() => clearInterval(timer));
+        })
+      style: secondary
+      start: 0
+      end: 117
+    - source: |-
+        (() => {
+          const timer = setInterval(saveDraft, 5000);
+          onCleanup(() => clearInterval(timer));
+        })
+      style: secondary
+      start: 19
+      end: 117
+    - source: |-
+        () => {
+          const timer = setInterval(saveDraft, 5000);
+          onCleanup(() => clearInterval(timer));
+        }
+      style: secondary
+      start: 20
+      end: 116
+    - source: onCleanup
+      style: secondary
+      start: 76
+      end: 85
+  "export function useResizeListener(onResize: () => void) {\n  onSettled(() => {\n    window.addEventListener(\"resize\", onResize);\n    onCleanup(() => window.removeEventListener(\"resize\", onResize));\n  });\n}\n":
+    labels:
+    - source: onCleanup(() => window.removeEventListener("resize", onResize))
+      style: primary
+      start: 131
+      end: 194
+    - source: onSettled
+      style: secondary
+      start: 60
+      end: 69
+    - source: useResizeListener
+      style: secondary
+      start: 16
+      end: 33
+    - source: |-
+        function useResizeListener(onResize: () => void) {
+          onSettled(() => {
+            window.addEventListener("resize", onResize);
+            onCleanup(() => window.removeEventListener("resize", onResize));
+          });
+        }
+      style: secondary
+      start: 7
+      end: 203
+    - source: |-
+        onSettled(() => {
+            window.addEventListener("resize", onResize);
+            onCleanup(() => window.removeEventListener("resize", onResize));
+          })
+      style: secondary
+      start: 60
+      end: 200
+    - source: |-
+        (() => {
+            window.addEventListener("resize", onResize);
+            onCleanup(() => window.removeEventListener("resize", onResize));
+          })
+      style: secondary
+      start: 69
+      end: 200
+    - source: |-
+        () => {
+            window.addEventListener("resize", onResize);
+            onCleanup(() => window.removeEventListener("resize", onResize));
+          }
+      style: secondary
+      start: 70
+      end: 199
+    - source: onCleanup
+      style: secondary
+      start: 131
+      end: 140

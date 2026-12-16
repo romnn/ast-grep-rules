@@ -1,0 +1,45 @@
+id: solid-cleanup-writes-no-state-typescript
+valid:
+  # The cleanup that onSettled or an effect returns may write.
+  - |
+    function SearchBox() {
+      onSettled(() => {
+        setActiveQuery(term());
+        return () => setActiveQuery("");
+      });
+    }
+  - |
+    createEffect(
+      () => props.selection,
+      picked => {
+        setSelectedColor(picked);
+        return () => setSelectedColor(null);
+      }
+    );
+  # Timers and plain assignments are no state writes.
+  - |
+    onCleanup(() => {
+      closed = true;
+      clearInterval(ticker);
+      const later = setTimeout(flush, 250);
+    });
+  # A nested function runs later, outside the cleanup.
+  - |
+    onCleanup(() => {
+      input.addEventListener("blur", () => setFocused(false));
+    });
+  # A method named like a setter is no signal setter.
+  - |
+    onCleanup(() => dialog.setAttribute("aria-hidden", "true"));
+invalid:
+  - |
+    onCleanup(() => setActiveQuery(""));
+  - |
+    onCleanup(() => {
+      closed = true;
+      setMessages([]);
+    });
+  - |
+    onCleanup(function () {
+      refresh(photos);
+    });

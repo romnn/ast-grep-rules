@@ -1,0 +1,42 @@
+id: prefer-is-empty-matcher
+snapshots:
+  "fn cache_entries(cache: FileCache) {\n    assert_that!(\n        cache.pinned_paths.is_empty(),\n        eq(true)\n    );\n}\n":
+    labels:
+    - source: |-
+        assert_that!(
+                cache.pinned_paths.is_empty(),
+                eq(true)
+            )
+      style: primary
+      start: 41
+      end: 116
+  "fn cache_entries(cache: FileCache, now: Instant) {\n    assert_that!(expired_entries(&cache, &now).is_empty(), eq(false));\n}\n":
+    labels:
+    - source: assert_that!(expired_entries(&cache, &now).is_empty(), eq(false))
+      style: primary
+      start: 55
+      end: 120
+  "fn cache_entries(keys: Vec<String>) {\n    assert_that!(!keys.is_empty(), eq(true));\n}\n":
+    labels:
+    - source: assert_that!(!keys.is_empty(), eq(true))
+      style: primary
+      start: 42
+      end: 82
+  "fn cache_entries(keys: Vec<String>) {\n    assert_that!(keys.is_empty(), eq(false));\n}\n":
+    labels:
+    - source: assert_that!(keys.is_empty(), eq(false))
+      style: primary
+      start: 42
+      end: 82
+  "fn cache_entries(keys: Vec<String>) {\n    assert_that!(keys.is_empty(), eq(true));\n}\n":
+    labels:
+    - source: assert_that!(keys.is_empty(), eq(true))
+      style: primary
+      start: 42
+      end: 81
+  "fn cache_entries(keys: Vec<String>) {\n    assert_that!(keys.is_empty(), is_true());\n}\n":
+    labels:
+    - source: assert_that!(keys.is_empty(), is_true())
+      style: primary
+      start: 42
+      end: 82

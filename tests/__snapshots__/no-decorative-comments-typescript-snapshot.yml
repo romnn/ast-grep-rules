@@ -1,0 +1,26 @@
+id: no-decorative-comments-typescript
+snapshots:
+  "// -- Color conversion\nfunction toHex() {}\n":
+    labels:
+    - source: // -- Color conversion
+      style: primary
+      start: 0
+      end: 22
+  "// ----- Event handlers -----\nfunction onSelect() {}\n":
+    labels:
+    - source: // ----- Event handlers -----
+      style: primary
+      start: 0
+      end: 29
+  "// --------------------\nconst section = 2;\n":
+    labels:
+    - source: // --------------------
+      style: primary
+      start: 0
+      end: 23
+  "// ── Color conversion ───────────────────────────────────────────────────\nfunction toHex() {}\n":
+    labels:
+    - source: // ── Color conversion ───────────────────────────────────────────────────
+      style: primary
+      start: 0
+      end: 180

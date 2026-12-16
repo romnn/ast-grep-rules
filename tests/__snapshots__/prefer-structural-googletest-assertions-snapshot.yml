@@ -1,0 +1,14 @@
+id: prefer-structural-googletest-assertions
+snapshots:
+  "fn polygon(sides: Vec<f64>) {\n    assert_that!(sides.iter().all(|side| *side < 10.0), is_true());\n}\n":
+    labels:
+    - source: assert_that!(sides.iter().all(|side| *side < 10.0), is_true())
+      style: primary
+      start: 34
+      end: 96
+  "fn polygon(sides: Vec<f64>) {\n    assert_that!(sides.iter().any(|side| *side == 2.5), eq(true));\n}\n":
+    labels:
+    - source: assert_that!(sides.iter().any(|side| *side == 2.5), eq(true))
+      style: primary
+      start: 34
+      end: 95

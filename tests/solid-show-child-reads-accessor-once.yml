@@ -1,0 +1,73 @@
+id: solid-show-child-reads-accessor-once
+valid:
+  - |
+    const status = <Show when={upload()}>{u => <>{format("progress", { sent: u().sent })}</>}</Show>;
+  - |
+    const card = <Show when={photo()}>{photo => <Thumbnail src={photo().url} />}</Show>;
+  - |
+    const status = <Show when={task()} keyed>{task => format("due", { date: task.due })}</Show>;
+  - |
+    const status = <Show when={online()}>{() => format("online")}</Show>;
+  - |
+    const names = <For each={colors()}>{color => color().hex}</For>;
+  - |
+    const card = <Show when={todo()}>{todo => props.render(() => todo().title)}</Show>;
+  - |
+    const card = <Show when={query()}>{query => props.results({ query })}</Show>;
+  - |
+    const card = <Show when={chat()}>{chat => <button onClick={() => join(chat().room)} />}</Show>;
+  - |
+    const card = (
+      <Show when={album()}>
+        {album => {
+          const title = () => album().title;
+          return <h2>{title()}</h2>;
+        }}
+      </Show>
+    );
+  - |
+    const card = (
+      <Show when={album()}>
+        {album => {
+          function title() {
+            return album().title;
+          }
+          return <h2>{title()}</h2>;
+        }}
+      </Show>
+    );
+  - |
+    const card = (
+      <Show when={album()}>
+        {album => {
+          const captions = {
+            get title() {
+              return album().title;
+            },
+          };
+          return <Cover captions={captions} />;
+        }}
+      </Show>
+    );
+invalid:
+  - |
+    const status = <Show when={upload()}>{u => format("progress", { sent: u().sent })}</Show>;
+  - |
+    const status = <Match when={sync()}>{s => `${s().synced} / ${s().pending}`}</Match>;
+  - |
+    const status = <Show when={unread()}>{(unread) => unread()}</Show>;
+  - |
+    const status = <Show when={unread()} keyed={false}>{unread => unread()}</Show>;
+  - |
+    const card = <Show when={hint()}>{h => renderHint(h())}</Show>;
+  - |
+    const card = <Show when={todo()}>{todo => (todo().done ? <Checked /> : <Open />)}</Show>;
+  - |
+    const card = (
+      <Show when={album()}>
+        {album => {
+          const title = album().title;
+          return <h2>{title}</h2>;
+        }}
+      </Show>
+    );

@@ -1,0 +1,12 @@
+id: rust-concat-lines-need-indoc
+snapshots:
+  "fn header() { let rows = concat!(\"name\\n\", \"price\\n\"); }\n":
+    labels:
+    - source: concat!("name\n", "price\n")
+      style: primary
+      start: 25
+      end: 53
+    - source: "\"name\\n\""
+      style: secondary
+      start: 33
+      end: 41

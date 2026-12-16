@@ -1,0 +1,30 @@
+id: no-decorative-comments-typescript
+valid:
+  - |
+    // Color conversion
+    function toHex() {}
+  # A command-line flag is no separator.
+  - |
+    // --watch reruns on every change.
+    const watch = false;
+  # Commented-out code keeps its indentation.
+  - |
+    //   return items.length > 0;
+    function hasItems() {}
+  # A legend entry explains a symbol.
+  - |
+    //     ### = filled cell
+    const filled = "#";
+invalid:
+  - |
+    // -- Color conversion
+    function toHex() {}
+  - |
+    // ----- Event handlers -----
+    function onSelect() {}
+  - |
+    // --------------------
+    const section = 2;
+  - |
+    // ── Color conversion ───────────────────────────────────────────────────
+    function toHex() {}

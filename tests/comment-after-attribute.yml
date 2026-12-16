@@ -1,0 +1,11 @@
+id: comment-after-attribute
+valid:
+  - |
+    // Kept for the old file format.
+    #[allow(unused, reason = "kept for the old file format")]
+    fn legacy_reader() {}
+invalid:
+  - |
+    #[allow(unused)]
+    // Kept for the old file format.
+    fn legacy_reader() {}

@@ -1,0 +1,20 @@
+id: rust-escaped-quotes-need-raw-string
+snapshots:
+  "fn body() -> &'static str { \"{\\\"item\\\": \\\"lamp\\\", \\\"qty\\\": 2}\" }\n":
+    labels:
+    - source: "\"{\\\"item\\\": \\\"lamp\\\", \\\"qty\\\": 2}\""
+      style: primary
+      start: 28
+      end: 62
+  "fn label(name: &str) -> String { format!(\"\\\"{name}\\\"\") }\n":
+    labels:
+    - source: "\"\\\"{name}\\\"\""
+      style: primary
+      start: 41
+      end: 53
+  "fn pattern() -> Regex { Regex::new(\"^\\\\d{4}-\\\\d{2}$\").unwrap() }\n":
+    labels:
+    - source: "\"^\\\\d{4}-\\\\d{2}$\""
+      style: primary
+      start: 35
+      end: 52

@@ -1,0 +1,58 @@
+id: solid-cleanup-outside-forbidden-scopes-typescript
+language: TypeScript
+severity: error
+message: "Return cleanup from onSettled or createTrackedEffect instead of calling onCleanup there."
+note: >-
+  Solid 2 throws CLEANUP_IN_FORBIDDEN_SCOPE when onCleanup runs inside an onSettled or
+  createTrackedEffect callback. Return the cleanup function from the callback instead.
+rule:
+  kind: call_expression
+  has: { field: function, regex: "^onCleanup$" }
+  inside:
+    # The nearest function or class around the call is the callback itself. A nested function or
+    # class may run later or under another owner, which syntax cannot tell, so it is left to
+    # Solid's runtime check.
+    stopBy:
+      any:
+        - kind: arrow_function
+        - kind: function_expression
+        - kind: function_declaration
+        - kind: generator_function
+        - kind: generator_function_declaration
+        - kind: method_definition
+        - kind: class_body
+    any:
+      - kind: arrow_function
+      - kind: function_expression
+    inside:
+      kind: arguments
+      inside:
+        kind: call_expression
+        any:
+          # A tracked effect forbids children wherever it runs.
+          - has: { field: function, regex: "^createTrackedEffect$" }
+          # onSettled forbids them when registered under an owner. Syntax proves that only for a
+          # call made directly in the body of a component or a hook, whose name starts with a
+          # capital letter or with "use". Elsewhere, such as in an event handler, it may run with
+          # none.
+          - all:
+              - has: { field: function, regex: "^onSettled$" }
+              - inside:
+                  stopBy:
+                    any:
+                      - kind: arrow_function
+                      - kind: function_expression
+                      - kind: function_declaration
+                      - kind: generator_function
+                      - kind: generator_function_declaration
+                      - kind: method_definition
+                  any:
+                    - kind: function_declaration
+                      has: { field: name, regex: "^([A-Z]|use[A-Z])" }
+                    - all:
+                        - any:
+                            - kind: arrow_function
+                            - kind: function_expression
+                        - inside:
+                            kind: variable_declarator
+                            has: { field: name, regex: "^([A-Z]|use[A-Z])" }

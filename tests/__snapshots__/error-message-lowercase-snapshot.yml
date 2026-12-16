@@ -1,0 +1,454 @@
+id: error-message-lowercase
+snapshots:
+  "#[derive(thiserror::Error, Debug)]\nenum CsvError {\n    #[error(\"Row {line} has an unclosed quote\")]\n    UnclosedQuote { line: usize },\n}\n":
+    labels:
+    - source: "\"Row {line} has an unclosed quote\""
+      style: primary
+      start: 63
+      end: 97
+    - source: error
+      style: secondary
+      start: 57
+      end: 62
+    - source: error("Row {line} has an unclosed quote")
+      style: secondary
+      start: 57
+      end: 98
+    - source: ("Row {line} has an unclosed quote")
+      style: secondary
+      start: 62
+      end: 98
+    - source: (
+      style: secondary
+      start: 62
+      end: 63
+  "fn bad_request() -> Status {\n    Status::invalid_argument(\"Cart.quantity must be positive\")\n}\n":
+    labels:
+    - source: "\"Cart.quantity must be positive\""
+      style: primary
+      start: 58
+      end: 90
+    - source: Status::invalid_argument
+      style: secondary
+      start: 33
+      end: 57
+    - source: Status::invalid_argument("Cart.quantity must be positive")
+      style: secondary
+      start: 33
+      end: 91
+    - source: ("Cart.quantity must be positive")
+      style: secondary
+      start: 57
+      end: 91
+  "fn broken() -> anyhow::Error {\n    anyhow!(\"Quote never closed\")\n}\n":
+    labels:
+    - source: "\"Quote never closed\""
+      style: primary
+      start: 43
+      end: 63
+    - source: anyhow
+      style: secondary
+      start: 35
+      end: 41
+    - source: anyhow!("Quote never closed")
+      style: secondary
+      start: 35
+      end: 64
+    - source: ("Quote never closed")
+      style: secondary
+      start: 42
+      end: 64
+    - source: (
+      style: secondary
+      start: 42
+      end: 43
+  "fn check_column(present: bool) -> eyre::Result<()> {\n    eyre::ensure!(present, \"Column is missing\");\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Column is missing\""
+      style: primary
+      start: 80
+      end: 99
+    - source: eyre::ensure
+      style: secondary
+      start: 57
+      end: 69
+    - source: eyre::ensure!(present, "Column is missing")
+      style: secondary
+      start: 57
+      end: 100
+    - source: (present, "Column is missing")
+      style: secondary
+      start: 70
+      end: 100
+    - source: ","
+      style: secondary
+      start: 78
+      end: 79
+  "fn check_unit(unit: &str) -> eyre::Result<()> {\n    eyre::ensure!(unit == \"Meters\", \"Unit was unsupported {}\", \"Meters\");\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Unit was unsupported {}\""
+      style: primary
+      start: 84
+      end: 109
+    - source: eyre::ensure
+      style: secondary
+      start: 52
+      end: 64
+    - source: eyre::ensure!(unit == "Meters", "Unit was unsupported {}", "Meters")
+      style: secondary
+      start: 52
+      end: 120
+    - source: (unit == "Meters", "Unit was unsupported {}", "Meters")
+      style: secondary
+      start: 65
+      end: 120
+    - source: ","
+      style: secondary
+      start: 82
+      end: 83
+  "fn first_row(row: Option<Row>) -> eyre::Result<Row> {\n    row.ok_or_eyre(\"Empty file has no rows\")\n}\n":
+    labels:
+    - source: "\"Empty file has no rows\""
+      style: primary
+      start: 73
+      end: 97
+    - source: row.ok_or_eyre
+      style: secondary
+      start: 58
+      end: 72
+    - source: row.ok_or_eyre("Empty file has no rows")
+      style: secondary
+      start: 58
+      end: 98
+    - source: ("Empty file has no rows")
+      style: secondary
+      start: 72
+      end: 98
+  "fn missing() -> eyre::Report {\n    eyre!(\"Excel export is not supported\")\n}\n":
+    labels:
+    - source: "\"Excel export is not supported\""
+      style: primary
+      start: 41
+      end: 72
+    - source: eyre
+      style: secondary
+      start: 35
+      end: 39
+    - source: eyre!("Excel export is not supported")
+      style: secondary
+      start: 35
+      end: 73
+    - source: ("Excel export is not supported")
+      style: secondary
+      start: 40
+      end: 73
+    - source: (
+      style: secondary
+      start: 40
+      end: 41
+  "fn read_rows() -> eyre::Result<()> {\n    bail!(\"Delimiter was never set\");\n}\n":
+    labels:
+    - source: "\"Delimiter was never set\""
+      style: primary
+      start: 47
+      end: 72
+    - source: bail
+      style: secondary
+      start: 41
+      end: 45
+    - source: bail!("Delimiter was never set")
+      style: secondary
+      start: 41
+      end: 73
+    - source: ("Delimiter was never set")
+      style: secondary
+      start: 46
+      end: 73
+    - source: (
+      style: secondary
+      start: 46
+      end: 47
+  "fn read_rows() -> eyre::Result<()> {\n    eyre::bail!(\"Could not parse row {index}\");\n}\n":
+    labels:
+    - source: "\"Could not parse row {index}\""
+      style: primary
+      start: 53
+      end: 82
+    - source: eyre::bail
+      style: secondary
+      start: 41
+      end: 51
+    - source: eyre::bail!("Could not parse row {index}")
+      style: secondary
+      start: 41
+      end: 83
+    - source: ("Could not parse row {index}")
+      style: secondary
+      start: 52
+      end: 83
+    - source: (
+      style: secondary
+      start: 52
+      end: 53
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv()\n        .await\n        .wrap_err(\"Could not parse header\")?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse header\""
+      style: primary
+      start: 85
+      end: 109
+    - source: |-
+        open_csv()
+                .await
+                .wrap_err
+      style: secondary
+      start: 41
+      end: 84
+    - source: |-
+        open_csv()
+                .await
+                .wrap_err("Could not parse header")
+      style: secondary
+      start: 41
+      end: 110
+    - source: ("Could not parse header")
+      style: secondary
+      start: 84
+      end: 110
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().context(\"Could not parse header\")?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse header\""
+      style: primary
+      start: 60
+      end: 84
+    - source: open_csv().context
+      style: secondary
+      start: 41
+      end: 59
+    - source: open_csv().context("Could not parse header")
+      style: secondary
+      start: 41
+      end: 85
+    - source: ("Could not parse header")
+      style: secondary
+      start: 59
+      end: 85
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().with_context(|| format!(\"Could not parse row {index}\"))?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse row {index}\""
+      style: primary
+      start: 76
+      end: 105
+    - source: open_csv().with_context
+      style: secondary
+      start: 41
+      end: 64
+    - source: open_csv().with_context(|| format!("Could not parse row {index}"))
+      style: secondary
+      start: 41
+      end: 107
+    - source: (|| format!("Could not parse row {index}"))
+      style: secondary
+      start: 64
+      end: 107
+    - source: "|| format!(\"Could not parse row {index}\")"
+      style: secondary
+      start: 65
+      end: 106
+    - source: format
+      style: secondary
+      start: 68
+      end: 74
+    - source: format!("Could not parse row {index}")
+      style: secondary
+      start: 68
+      end: 106
+    - source: ("Could not parse row {index}")
+      style: secondary
+      start: 75
+      end: 106
+    - source: (
+      style: secondary
+      start: 75
+      end: 76
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().wrap_err(\"Could not parse header\")?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse header\""
+      style: primary
+      start: 61
+      end: 85
+    - source: open_csv().wrap_err
+      style: secondary
+      start: 41
+      end: 60
+    - source: open_csv().wrap_err("Could not parse header")
+      style: secondary
+      start: 41
+      end: 86
+    - source: ("Could not parse header")
+      style: secondary
+      start: 60
+      end: 86
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().wrap_err(\"ParseCsvHeader failed\")?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"ParseCsvHeader failed\""
+      style: primary
+      start: 61
+      end: 84
+    - source: open_csv().wrap_err
+      style: secondary
+      start: 41
+      end: 60
+    - source: open_csv().wrap_err("ParseCsvHeader failed")
+      style: secondary
+      start: 41
+      end: 85
+    - source: ("ParseCsvHeader failed")
+      style: secondary
+      start: 60
+      end: 85
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().wrap_err(format!(\"Could not parse row {index}\"))?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse row {index}\""
+      style: primary
+      start: 69
+      end: 98
+    - source: open_csv().wrap_err
+      style: secondary
+      start: 41
+      end: 60
+    - source: open_csv().wrap_err(format!("Could not parse row {index}"))
+      style: secondary
+      start: 41
+      end: 100
+    - source: (format!("Could not parse row {index}"))
+      style: secondary
+      start: 60
+      end: 100
+    - source: format
+      style: secondary
+      start: 61
+      end: 67
+    - source: format!("Could not parse row {index}")
+      style: secondary
+      start: 61
+      end: 99
+    - source: ("Could not parse row {index}")
+      style: secondary
+      start: 68
+      end: 99
+    - source: (
+      style: secondary
+      start: 68
+      end: 69
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().wrap_err(r#\"Could not parse \"price\"\"#)?;\n    Ok(())\n}\n":
+    labels:
+    - source: r#"Could not parse "price""#
+      style: primary
+      start: 61
+      end: 89
+    - source: open_csv().wrap_err
+      style: secondary
+      start: 41
+      end: 60
+    - source: open_csv().wrap_err(r#"Could not parse "price""#)
+      style: secondary
+      start: 41
+      end: 90
+    - source: (r#"Could not parse "price""#)
+      style: secondary
+      start: 60
+      end: 90
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().wrap_err_with(|| \"Could not parse header\")?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse header\""
+      style: primary
+      start: 69
+      end: 93
+    - source: open_csv().wrap_err_with
+      style: secondary
+      start: 41
+      end: 65
+    - source: open_csv().wrap_err_with(|| "Could not parse header")
+      style: secondary
+      start: 41
+      end: 94
+    - source: (|| "Could not parse header")
+      style: secondary
+      start: 65
+      end: 94
+    - source: "|| \"Could not parse header\""
+      style: secondary
+      start: 66
+      end: 93
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().wrap_err_with(|| format!(\"Could not parse row {index}\"))?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse row {index}\""
+      style: primary
+      start: 77
+      end: 106
+    - source: open_csv().wrap_err_with
+      style: secondary
+      start: 41
+      end: 65
+    - source: open_csv().wrap_err_with(|| format!("Could not parse row {index}"))
+      style: secondary
+      start: 41
+      end: 108
+    - source: (|| format!("Could not parse row {index}"))
+      style: secondary
+      start: 65
+      end: 108
+    - source: "|| format!(\"Could not parse row {index}\")"
+      style: secondary
+      start: 66
+      end: 107
+    - source: format
+      style: secondary
+      start: 69
+      end: 75
+    - source: format!("Could not parse row {index}")
+      style: secondary
+      start: 69
+      end: 107
+    - source: ("Could not parse row {index}")
+      style: secondary
+      start: 76
+      end: 107
+    - source: (
+      style: secondary
+      start: 76
+      end: 77
+  "fn unavailable() -> Status {\n    tonic::Status::unavailable(format!(\"Could not reach {host}\"))\n}\n":
+    labels:
+    - source: "\"Could not reach {host}\""
+      style: primary
+      start: 68
+      end: 92
+    - source: tonic::Status::unavailable
+      style: secondary
+      start: 33
+      end: 59
+    - source: tonic::Status::unavailable(format!("Could not reach {host}"))
+      style: secondary
+      start: 33
+      end: 94
+    - source: (format!("Could not reach {host}"))
+      style: secondary
+      start: 59
+      end: 94
+    - source: format
+      style: secondary
+      start: 60
+      end: 66
+    - source: format!("Could not reach {host}")
+      style: secondary
+      start: 60
+      end: 93
+    - source: ("Could not reach {host}")
+      style: secondary
+      start: 67
+      end: 93
+    - source: (
+      style: secondary
+      start: 67
+      end: 68

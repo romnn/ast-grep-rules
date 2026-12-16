@@ -1,0 +1,25 @@
+id: proto-one-service-per-file
+valid:
+  - |
+    syntax = "proto3";
+    package bookshelf.v1;
+
+    service BookshelfService {
+      rpc ListBooks(ListBooksRequest) returns (ListBooksResponse);
+    }
+
+    message ListBooksRequest {}
+    message ListBooksResponse {}
+invalid:
+  # The second service belongs in a file of its own.
+  - |
+    syntax = "proto3";
+    package bookshelf.v1;
+
+    service BookshelfService {
+      rpc ListBooks(ListBooksRequest) returns (ListBooksResponse);
+    }
+
+    service LibrarianService {
+      rpc AssignShelf(AssignShelfRequest) returns (AssignShelfResponse);
+    }

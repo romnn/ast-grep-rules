@@ -1,0 +1,100 @@
+id: no-eyre-ensure-in-test-modules
+snapshots:
+  "#[cfg(all(test, feature = \"toml\"))]\nmod tests {\n    fn read_timeout(seconds: u32) -> eyre::Result<()> {\n        eyre::ensure!(seconds < 60, \"the timeout is too long\");\n        Ok(())\n    }\n}\n":
+    labels:
+    - source: eyre::ensure!(seconds < 60, "the timeout is too long")
+      style: primary
+      start: 112
+      end: 166
+    - source: "#[cfg(all(test, feature = \"toml\"))]"
+      style: secondary
+      start: 0
+      end: 35
+    - source: |-
+        mod tests {
+            fn read_timeout(seconds: u32) -> eyre::Result<()> {
+                eyre::ensure!(seconds < 60, "the timeout is too long");
+                Ok(())
+            }
+        }
+      style: secondary
+      start: 36
+      end: 190
+    - source: eyre::ensure
+      style: secondary
+      start: 112
+      end: 124
+  "#[cfg(test)]\nmod tests {\n    fn read_timeout(seconds: u32) -> eyre::Result<()> {\n        ensure!(seconds < 60, \"the timeout is too long\");\n        Ok(())\n    }\n}\n":
+    labels:
+    - source: ensure!(seconds < 60, "the timeout is too long")
+      style: primary
+      start: 89
+      end: 137
+    - source: "#[cfg(test)]"
+      style: secondary
+      start: 0
+      end: 12
+    - source: |-
+        mod tests {
+            fn read_timeout(seconds: u32) -> eyre::Result<()> {
+                ensure!(seconds < 60, "the timeout is too long");
+                Ok(())
+            }
+        }
+      style: secondary
+      start: 13
+      end: 161
+    - source: ensure
+      style: secondary
+      start: 89
+      end: 95
+  "#[cfg(test)]\nmod tests {\n    fn read_timeout(seconds: u32) -> eyre::Result<()> {\n        eyre::ensure!(seconds < 60, \"the timeout is too long\");\n        Ok(())\n    }\n}\n":
+    labels:
+    - source: eyre::ensure!(seconds < 60, "the timeout is too long")
+      style: primary
+      start: 89
+      end: 143
+    - source: "#[cfg(test)]"
+      style: secondary
+      start: 0
+      end: 12
+    - source: |-
+        mod tests {
+            fn read_timeout(seconds: u32) -> eyre::Result<()> {
+                eyre::ensure!(seconds < 60, "the timeout is too long");
+                Ok(())
+            }
+        }
+      style: secondary
+      start: 13
+      end: 167
+    - source: eyre::ensure
+      style: secondary
+      start: 89
+      end: 101
+  "#[cfg(test)]\nmod tests {\n    mod env {\n        fn read_timeout(seconds: u32) -> eyre::Result<()> {\n            color_eyre::eyre::ensure!(seconds < 60, \"the timeout is too long\");\n            Ok(())\n        }\n    }\n}\n":
+    labels:
+    - source: color_eyre::eyre::ensure!(seconds < 60, "the timeout is too long")
+      style: primary
+      start: 111
+      end: 177
+    - source: "#[cfg(test)]"
+      style: secondary
+      start: 0
+      end: 12
+    - source: |-
+        mod tests {
+            mod env {
+                fn read_timeout(seconds: u32) -> eyre::Result<()> {
+                    color_eyre::eyre::ensure!(seconds < 60, "the timeout is too long");
+                    Ok(())
+                }
+            }
+        }
+      style: secondary
+      start: 13
+      end: 215
+    - source: color_eyre::eyre::ensure
+      style: secondary
+      start: 111
+      end: 135

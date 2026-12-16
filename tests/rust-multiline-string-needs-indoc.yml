@@ -1,0 +1,94 @@
+id: rust-multiline-string-needs-indoc
+valid:
+  # Escaped line breaks
+  - |
+    fn render() { let line = "just one line"; }
+  # A single trailing break.
+  - |
+    fn render() { let line = "one row ends here\n"; }
+  # Bare separators.
+  - |
+    fn render() { csv.push_str("\n"); }
+  - |
+    fn render() { csv.push_str("\n\n"); }
+  - |
+    fn render() { let line = r#"{"id": 7}"#; }
+  - |
+    const HELP: &str = indoc! {"
+        usage
+        options
+    "};
+  # Leading separators before one line.
+  - |
+    fn render() { report.push_str("\n\nTotal: 12 items."); }
+  # Whitespace only.
+  - |
+    fn render() { let cleaned = trim_cells(" \n\t ", true); }
+  # Trailing separators only.
+  - |
+    fn render() { let line = "last row\n\n"; }
+  # Significant whitespace before the break.
+  - |
+    fn render() { let line = "two spaces  \nthen more"; }
+  # Line breaks in the source
+  - |
+    fn banner() {
+        let text = indoc! {"
+            welcome
+            goodbye
+        "};
+    }
+  # A line continuation.
+  - |
+    fn banner() {
+        let text = "welcome\
+            goodbye";
+    }
+  # A match pattern.
+  - |
+    fn banner(command: &str) {
+        match command {
+            "start
+    stop" => {}
+            _ => {}
+        }
+    }
+  # A macro argument.
+  - |
+    fn banner() {
+        raw_text!("welcome
+    goodbye");
+    }
+  # An attribute.
+  - |
+    #[doc = "welcome
+    goodbye"]
+    fn described() {}
+invalid:
+  # Escaped line breaks
+  - |
+    fn render() { let text = "header\nrow\n"; }
+  - |
+    fn render() { html.push_str("</li>\n</ul>\n"); }
+  - |
+    fn render() { let text = "top\n\nbottom"; }
+  - |
+    #[doc = "summary line\ndetail line"]
+    pub struct Report;
+  # Line breaks in the source
+  - |
+    fn banner() {
+        let text = "welcome
+    goodbye";
+    }
+  - |
+    fn banner() {
+        let text = r#"welcome
+    goodbye"#;
+    }
+  # Both forms in one literal are one finding.
+  - |
+    fn footer() {
+        let text = "page 3\nof 9
+    end";
+    }

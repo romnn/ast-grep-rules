@@ -1,0 +1,14 @@
+id: panic-expectation-ignore-needs-reason
+snapshots:
+  "// ast-grep-ignore: no-explicit-drop\n// ast-grep-ignore: panic-expectation-on-the-panicking-line\n#[expect(clippy::unwrap_used, reason = \"y\")]\nfn abort() {}\n":
+    labels:
+    - source: "// ast-grep-ignore: panic-expectation-on-the-panicking-line"
+      style: primary
+      start: 37
+      end: 96
+  "// ast-grep-ignore: panic-expectation-on-the-panicking-line\n#[expect(clippy::indexing_slicing, reason = \"indices stay below the board size\")]\nfn squares() {}\n":
+    labels:
+    - source: "// ast-grep-ignore: panic-expectation-on-the-panicking-line"
+      style: primary
+      start: 0
+      end: 59

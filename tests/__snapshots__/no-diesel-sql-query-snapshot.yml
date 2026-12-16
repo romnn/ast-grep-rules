@@ -1,0 +1,14 @@
+id: no-diesel-sql-query
+snapshots:
+  "fn products() {\n    let query = diesel::dsl::sql_query(\"SELECT name FROM products\");\n}\n":
+    labels:
+    - source: diesel::dsl::sql_query("SELECT name FROM products")
+      style: primary
+      start: 32
+      end: 83
+  "fn products() {\n    let query = diesel::sql_query(\"SELECT name FROM products\");\n}\n":
+    labels:
+    - source: diesel::sql_query("SELECT name FROM products")
+      style: primary
+      start: 32
+      end: 78

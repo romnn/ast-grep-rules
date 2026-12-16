@@ -1,0 +1,432 @@
+id: no-hand-listed-enum-variants
+snapshots:
+  "const DIRECTION_VARIANTS: [Direction; 2] = [Direction::Up, Direction::Down];\n":
+    labels:
+    - source: "[Direction::Up, Direction::Down]"
+      style: primary
+      start: 43
+      end: 75
+    - source: DIRECTION_VARIANTS
+      style: secondary
+      start: 6
+      end: 24
+    - source: "const DIRECTION_VARIANTS: [Direction; 2] = [Direction::Up, Direction::Down];"
+      style: secondary
+      start: 0
+      end: 76
+    - source: Direction::Up
+      style: secondary
+      start: 44
+      end: 57
+  "fn all() -> [Switch; 2] {\n    return [Switch::On, Switch::Off];\n}\n":
+    labels:
+    - source: "[Switch::On, Switch::Off]"
+      style: primary
+      start: 37
+      end: 62
+    - source: all
+      style: secondary
+      start: 3
+      end: 6
+    - source: |-
+        fn all() -> [Switch; 2] {
+            return [Switch::On, Switch::Off];
+        }
+      style: secondary
+      start: 0
+      end: 65
+    - source: return [Switch::On, Switch::Off]
+      style: secondary
+      start: 30
+      end: 62
+    - source: Switch::On
+      style: secondary
+      start: 38
+      end: 48
+  "fn drawable_shapes() -> Vec<Shape> {\n    [Shape::Circle, Shape::Square, Shape::Triangle]\n        .into_iter()\n        .filter(|shape| has_area(*shape))\n        .collect()\n}\n":
+    labels:
+    - source: "[Shape::Circle, Shape::Square, Shape::Triangle]"
+      style: primary
+      start: 41
+      end: 88
+    - source: Shape
+      style: secondary
+      start: 42
+      end: 47
+    - source: Shape::Circle
+      style: secondary
+      start: 42
+      end: 55
+    - source: Shape::Triangle
+      style: secondary
+      start: 72
+      end: 87
+    - source: into_iter
+      style: secondary
+      start: 98
+      end: 107
+    - source: |-
+        [Shape::Circle, Shape::Square, Shape::Triangle]
+                .into_iter
+      style: secondary
+      start: 41
+      end: 107
+    - source: |-
+        [Shape::Circle, Shape::Square, Shape::Triangle]
+                .into_iter()
+      style: secondary
+      start: 41
+      end: 109
+    - source: |-
+        [Shape::Circle, Shape::Square, Shape::Triangle]
+                .into_iter
+      style: secondary
+      start: 41
+      end: 107
+  "fn every_priority() {\n    for priority in &[\n        todo::Priority::Low,\n        // Normal is the default for new items.\n        todo::Priority::Normal,\n        todo::Priority::High,\n    ] {\n        render(*priority);\n    }\n}\n":
+    labels:
+    - source: |-
+        [
+                todo::Priority::Low,
+                // Normal is the default for new items.
+                todo::Priority::Normal,
+                todo::Priority::High,
+            ]
+      style: primary
+      start: 43
+      end: 189
+    - source: todo::Priority
+      style: secondary
+      start: 53
+      end: 67
+    - source: todo::Priority::Low
+      style: secondary
+      start: 53
+      end: 72
+    - source: todo::Priority::Normal
+      style: secondary
+      start: 130
+      end: 152
+    - source: |-
+        for priority in &[
+                todo::Priority::Low,
+                // Normal is the default for new items.
+                todo::Priority::Normal,
+                todo::Priority::High,
+            ] {
+                render(*priority);
+            }
+      style: secondary
+      start: 26
+      end: 224
+    - source: |-
+        &[
+                todo::Priority::Low,
+                // Normal is the default for new items.
+                todo::Priority::Normal,
+                todo::Priority::High,
+            ]
+      style: secondary
+      start: 42
+      end: 189
+  "fn every_size() {\n    for size in [Size::Small, Size::Medium, Size::Large] {\n        render(size);\n    }\n}\n":
+    labels:
+    - source: "[Size::Small, Size::Medium, Size::Large]"
+      style: primary
+      start: 34
+      end: 74
+    - source: Size
+      style: secondary
+      start: 35
+      end: 39
+    - source: Size::Small
+      style: secondary
+      start: 35
+      end: 46
+    - source: Size::Large
+      style: secondary
+      start: 62
+      end: 73
+    - source: |-
+        for size in [Size::Small, Size::Medium, Size::Large] {
+                render(size);
+            }
+      style: secondary
+      start: 22
+      end: 104
+  "fn toggle_both() {\n    let variants = [Switch::On, Switch::Off];\n    apply(variants);\n}\n":
+    labels:
+    - source: "[Switch::On, Switch::Off]"
+      style: primary
+      start: 38
+      end: 63
+    - source: variants
+      style: secondary
+      start: 27
+      end: 35
+    - source: let variants = [Switch::On, Switch::Off];
+      style: secondary
+      start: 23
+      end: 64
+    - source: Switch::On
+      style: secondary
+      start: 39
+      end: 49
+  "impl Coin {\n    fn all() -> Vec<Coin> {\n        vec![Self::Heads, Self::Tails]\n    }\n}\n":
+    labels:
+    - source: vec![Self::Heads, Self::Tails]
+      style: primary
+      start: 48
+      end: 78
+    - source: all
+      style: secondary
+      start: 19
+      end: 22
+    - source: |-
+        fn all() -> Vec<Coin> {
+                vec![Self::Heads, Self::Tails]
+            }
+      style: secondary
+      start: 16
+      end: 84
+    - source: |-
+        {
+                vec![Self::Heads, Self::Tails]
+            }
+      style: secondary
+      start: 38
+      end: 84
+    - source: vec
+      style: secondary
+      start: 48
+      end: 51
+    - source: "[Self::Heads, Self::Tails]"
+      style: secondary
+      start: 52
+      end: 78
+  "impl Coin {\n    fn all() -> [Coin; 2] {\n        [Self::Heads, Self::Tails]\n    }\n}\n":
+    labels:
+    - source: "[Self::Heads, Self::Tails]"
+      style: primary
+      start: 48
+      end: 74
+    - source: all
+      style: secondary
+      start: 19
+      end: 22
+    - source: |-
+        fn all() -> [Coin; 2] {
+                [Self::Heads, Self::Tails]
+            }
+      style: secondary
+      start: 16
+      end: 80
+    - source: |-
+        {
+                [Self::Heads, Self::Tails]
+            }
+      style: secondary
+      start: 38
+      end: 80
+    - source: Self::Heads
+      style: secondary
+      start: 49
+      end: 60
+  "impl Coin {\n    fn all_sides() -> impl Iterator<Item = Self> {\n        [Self::Heads, Self::Tails].into_iter()\n    }\n}\n":
+    labels:
+    - source: "[Self::Heads, Self::Tails]"
+      style: primary
+      start: 71
+      end: 97
+    - source: all_sides
+      style: secondary
+      start: 19
+      end: 28
+    - source: |-
+        fn all_sides() -> impl Iterator<Item = Self> {
+                [Self::Heads, Self::Tails].into_iter()
+            }
+      style: secondary
+      start: 16
+      end: 115
+    - source: |-
+        {
+                [Self::Heads, Self::Tails].into_iter()
+            }
+      style: secondary
+      start: 61
+      end: 115
+    - source: "[Self::Heads, Self::Tails].into_iter()"
+      style: secondary
+      start: 71
+      end: 109
+    - source: "[Self::Heads, Self::Tails].into_iter"
+      style: secondary
+      start: 71
+      end: 107
+    - source: Self::Heads
+      style: secondary
+      start: 72
+      end: 83
+  "impl Coin {\n    fn variants() -> &'static [Coin] {\n        &[Self::Heads, Self::Tails]\n    }\n}\n":
+    labels:
+    - source: "[Self::Heads, Self::Tails]"
+      style: primary
+      start: 60
+      end: 86
+    - source: variants
+      style: secondary
+      start: 19
+      end: 27
+    - source: |-
+        fn variants() -> &'static [Coin] {
+                &[Self::Heads, Self::Tails]
+            }
+      style: secondary
+      start: 16
+      end: 92
+    - source: |-
+        {
+                &[Self::Heads, Self::Tails]
+            }
+      style: secondary
+      start: 49
+      end: 92
+    - source: "&[Self::Heads, Self::Tails]"
+      style: secondary
+      start: 59
+      end: 86
+    - source: Self::Heads
+      style: secondary
+      start: 61
+      end: 72
+  "impl Severity {\n    pub const ALL: [Severity; 2] = [\n        Severity::Error,\n        // Warnings follow errors.\n        Severity::Warning,\n    ];\n}\n":
+    labels:
+    - source: |-
+        [
+                Severity::Error,
+                // Warnings follow errors.
+                Severity::Warning,
+            ]
+      style: primary
+      start: 51
+      end: 145
+    - source: ALL
+      style: secondary
+      start: 30
+      end: 33
+    - source: |-
+        pub const ALL: [Severity; 2] = [
+                Severity::Error,
+                // Warnings follow errors.
+                Severity::Warning,
+            ];
+      style: secondary
+      start: 20
+      end: 146
+    - source: Severity::Error
+      style: secondary
+      start: 61
+      end: 76
+  "impl Shape {\n    const ALL: [Self; 3] = [Self::Circle, Self::Square, Self::Triangle];\n}\n":
+    labels:
+    - source: "[Self::Circle, Self::Square, Self::Triangle]"
+      style: primary
+      start: 40
+      end: 84
+    - source: ALL
+      style: secondary
+      start: 23
+      end: 26
+    - source: "const ALL: [Self; 3] = [Self::Circle, Self::Square, Self::Triangle];"
+      style: secondary
+      start: 17
+      end: 85
+    - source: Self::Circle
+      style: secondary
+      start: 41
+      end: 53
+  "impl Weekday {\n    fn from_name(name: &str) -> Option<Self> {\n        [Self::Monday, Self::Tuesday, Self::Wednesday]\n            .iter()\n            .copied()\n            .find(|day| day.name() == name)\n    }\n}\n":
+    labels:
+    - source: "[Self::Monday, Self::Tuesday, Self::Wednesday]"
+      style: primary
+      start: 70
+      end: 116
+    - source: Self
+      style: secondary
+      start: 71
+      end: 75
+    - source: Self::Monday
+      style: secondary
+      start: 71
+      end: 83
+    - source: Self::Wednesday
+      style: secondary
+      start: 100
+      end: 115
+    - source: iter
+      style: secondary
+      start: 130
+      end: 134
+    - source: |-
+        [Self::Monday, Self::Tuesday, Self::Wednesday]
+                    .iter
+      style: secondary
+      start: 70
+      end: 134
+    - source: |-
+        [Self::Monday, Self::Tuesday, Self::Wednesday]
+                    .iter()
+      style: secondary
+      start: 70
+      end: 136
+    - source: |-
+        [Self::Monday, Self::Tuesday, Self::Wednesday]
+                    .iter
+      style: secondary
+      start: 70
+      end: 134
+  "pub const VARIANTS: &[Suit] = &[Suit::Hearts, Suit::Spades, Suit::Clubs];\n":
+    labels:
+    - source: "[Suit::Hearts, Suit::Spades, Suit::Clubs]"
+      style: primary
+      start: 31
+      end: 72
+    - source: VARIANTS
+      style: secondary
+      start: 10
+      end: 18
+    - source: "pub const VARIANTS: &[Suit] = &[Suit::Hearts, Suit::Spades, Suit::Clubs];"
+      style: secondary
+      start: 0
+      end: 73
+    - source: "&[Suit::Hearts, Suit::Spades, Suit::Clubs]"
+      style: secondary
+      start: 30
+      end: 72
+    - source: Suit::Hearts
+      style: secondary
+      start: 32
+      end: 44
+  "static ALL_CORNERS: &[grid::Corner] = &[grid::Corner::TopLeft, grid::Corner::BottomRight];\n":
+    labels:
+    - source: "[grid::Corner::TopLeft, grid::Corner::BottomRight]"
+      style: primary
+      start: 39
+      end: 89
+    - source: ALL_CORNERS
+      style: secondary
+      start: 7
+      end: 18
+    - source: "static ALL_CORNERS: &[grid::Corner] = &[grid::Corner::TopLeft, grid::Corner::BottomRight];"
+      style: secondary
+      start: 0
+      end: 90
+    - source: "&[grid::Corner::TopLeft, grid::Corner::BottomRight]"
+      style: secondary
+      start: 38
+      end: 89
+    - source: grid::Corner::TopLeft
+      style: secondary
+      start: 40
+      end: 61

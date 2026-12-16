@@ -1,0 +1,68 @@
+id: no-props-spread-after-attribute
+language: Tsx
+severity: error
+message:
+  "A spread of the whole props parameter after an explicit attribute silently replaces that
+  attribute."
+note: |
+  In `<TreeNode node={node} {...props} />`, a `node` key that `props` carries in from an
+  ancestor overrides the explicit attribute, so the child renders the ancestor's node again and
+  can recurse until the browser tab runs out of memory.
+  Spread the props first and set the attributes that must win after them, or pass only the
+  fields the child needs.
+  A default that callers may deliberately override keeps its order, with the reason in a
+  comment above `// ast-grep-ignore: no-props-spread-after-attribute`.
+  The rule covers a spread of a function's whole, undestructured parameter. A `splitProps`
+  rest or a destructured rest has already dropped the keys its component sets, React's `key`
+  is not a prop, and Kobalte's `as` render prop must spread the library's props last.
+utils:
+  # A function whose parameter is the identifier `$PROPS`, such as `props => …` or
+  # `function Item(props: ItemProps)`.
+  binds-props:
+    any:
+      - kind: arrow_function
+        has:
+          field: parameter
+          pattern: $PROPS
+      - any:
+          - kind: arrow_function
+          - kind: function_declaration
+          - kind: function_expression
+          - kind: method_definition
+        has:
+          field: parameters
+          has:
+            kind: required_parameter
+            has:
+              field: pattern
+              pattern: $PROPS
+rule:
+  kind: jsx_expression
+  all:
+    - has:
+        kind: spread_element
+        has:
+          kind: identifier
+          pattern: $PROPS
+    - follows:
+        stopBy: end
+        kind: jsx_attribute
+        not:
+          has:
+            kind: property_identifier
+            regex: "^key$"
+    - inside:
+        stopBy: end
+        matches: binds-props
+    # Kobalte's polymorphic `as={(props) => …}` callback hands over the trigger's own props.
+    - not:
+        inside:
+          stopBy: end
+          matches: binds-props
+          inside:
+            kind: jsx_expression
+            inside:
+              kind: jsx_attribute
+              has:
+                kind: property_identifier
+                regex: "^as$"

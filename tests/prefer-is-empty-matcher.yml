@@ -1,0 +1,50 @@
+id: prefer-is-empty-matcher
+valid:
+  # The matcher forms.
+  - |
+    fn cache_entries(keys: Vec<String>) {
+        assert_that!(keys, is_empty());
+    }
+  - |
+    fn cache_entries(keys: Vec<String>) {
+        assert_that!(keys, not(is_empty()));
+    }
+  # An `.is_empty()` nested inside a pattern guard.
+  - |
+    fn eviction(lookup: Lookup) {
+        assert_that!(
+            matches!(&lookup, Lookup::Miss { stale, .. } if stale.is_empty()),
+            eq(true)
+        );
+    }
+invalid:
+  - |
+    fn cache_entries(keys: Vec<String>) {
+        assert_that!(keys.is_empty(), eq(true));
+    }
+  - |
+    fn cache_entries(keys: Vec<String>) {
+        assert_that!(keys.is_empty(), eq(false));
+    }
+  # A negated boolean.
+  - |
+    fn cache_entries(keys: Vec<String>) {
+        assert_that!(!keys.is_empty(), eq(true));
+    }
+  - |
+    fn cache_entries(keys: Vec<String>) {
+        assert_that!(keys.is_empty(), is_true());
+    }
+  # A field path across several lines.
+  - |
+    fn cache_entries(cache: FileCache) {
+        assert_that!(
+            cache.pinned_paths.is_empty(),
+            eq(true)
+        );
+    }
+  # A call with arguments before `.is_empty()`.
+  - |
+    fn cache_entries(cache: FileCache, now: Instant) {
+        assert_that!(expired_entries(&cache, &now).is_empty(), eq(false));
+    }

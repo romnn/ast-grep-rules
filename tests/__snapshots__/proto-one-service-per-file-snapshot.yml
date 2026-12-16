@@ -1,0 +1,18 @@
+id: proto-one-service-per-file
+snapshots:
+  "syntax = \"proto3\";\npackage bookshelf.v1;\n\nservice BookshelfService {\n  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse);\n}\n\nservice LibrarianService {\n  rpc AssignShelf(AssignShelfRequest) returns (AssignShelfResponse);\n}\n":
+    labels:
+    - source: |-
+        service LibrarianService {
+          rpc AssignShelf(AssignShelfRequest) returns (AssignShelfResponse);
+        }
+      style: primary
+      start: 135
+      end: 232
+    - source: |-
+        service BookshelfService {
+          rpc ListBooks(ListBooksRequest) returns (ListBooksResponse);
+        }
+      style: secondary
+      start: 42
+      end: 133

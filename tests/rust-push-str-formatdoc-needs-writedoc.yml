@@ -1,0 +1,31 @@
+id: rust-push-str-formatdoc-needs-writedoc
+valid:
+  - |
+    fn receipt() { let _ = indoc::writedoc! {page, "
+        total {amount}
+    "}; }
+  - |
+    fn receipt() { let page = indoc::formatdoc! {"
+        total {amount}
+    "}; }
+  # A plain indoc! needs no formatting.
+  - |
+    fn receipt() { page.push_str(indoc::indoc! {"
+        thank you
+    "}); }
+  - |
+    fn receipt() { page.push_str(&footer); }
+invalid:
+  - |
+    fn receipt() { page.push_str(&indoc::formatdoc! {"
+        total {amount}
+    "}); }
+  # A field receiver and the parenthesized form.
+  - |
+    fn receipt() { self.body.push_str(&formatdoc!("
+        total {}
+    ", amount)); }
+  - |
+    fn receipt() { page.push_str(&::indoc::formatdoc! {"
+        total {amount}
+    "}); }

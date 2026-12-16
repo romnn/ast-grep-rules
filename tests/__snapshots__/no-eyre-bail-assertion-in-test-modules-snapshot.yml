@@ -1,0 +1,135 @@
+id: no-eyre-bail-assertion-in-test-modules
+snapshots:
+  "#[cfg(test)]\nmod tests {\n    fn cart_total(total: u64) -> eyre::Result<()> {\n        if total < 100 {\n            eyre::bail!(\"the total is below the minimum order\")\n        }\n        Ok(())\n    }\n}\n":
+    labels:
+    - source: eyre::bail!("the total is below the minimum order")
+      style: primary
+      start: 114
+      end: 165
+    - source: |-
+        if total < 100 {
+                    eyre::bail!("the total is below the minimum order")
+                }
+      style: secondary
+      start: 85
+      end: 175
+    - source: |-
+        {
+                    eyre::bail!("the total is below the minimum order")
+                }
+      style: secondary
+      start: 100
+      end: 175
+    - source: "#[cfg(test)]"
+      style: secondary
+      start: 0
+      end: 12
+    - source: |-
+        mod tests {
+            fn cart_total(total: u64) -> eyre::Result<()> {
+                if total < 100 {
+                    eyre::bail!("the total is below the minimum order")
+                }
+                Ok(())
+            }
+        }
+      style: secondary
+      start: 13
+      end: 198
+    - source: eyre::bail
+      style: secondary
+      start: 114
+      end: 124
+  "#[cfg(test)]\nmod tests {\n    fn cart_total(total: u64) -> eyre::Result<()> {\n        if total < 100 {\n            eyre::bail!(\"the total is below the minimum order\");\n        }\n        Ok(())\n    }\n}\n":
+    labels:
+    - source: eyre::bail!("the total is below the minimum order")
+      style: primary
+      start: 114
+      end: 165
+    - source: |-
+        if total < 100 {
+                    eyre::bail!("the total is below the minimum order");
+                }
+      style: secondary
+      start: 85
+      end: 176
+    - source: |-
+        {
+                    eyre::bail!("the total is below the minimum order");
+                }
+      style: secondary
+      start: 100
+      end: 176
+    - source: eyre::bail!("the total is below the minimum order");
+      style: secondary
+      start: 114
+      end: 166
+    - source: "#[cfg(test)]"
+      style: secondary
+      start: 0
+      end: 12
+    - source: |-
+        mod tests {
+            fn cart_total(total: u64) -> eyre::Result<()> {
+                if total < 100 {
+                    eyre::bail!("the total is below the minimum order");
+                }
+                Ok(())
+            }
+        }
+      style: secondary
+      start: 13
+      end: 199
+    - source: eyre::bail
+      style: secondary
+      start: 114
+      end: 124
+  "#[cfg(test)]\nmod tests {\n    fn shipping(weight: u32) -> eyre::Result<()> {\n        if weight < 20 {\n            Ok(())\n        } else if weight > 500 {\n            eyre::bail!(\"the parcel is too heavy to ship\");\n        } else {\n            Ok(())\n        }\n    }\n}\n":
+    labels:
+    - source: eyre::bail!("the parcel is too heavy to ship")
+      style: primary
+      start: 165
+      end: 211
+    - source: |-
+        if weight > 500 {
+                    eyre::bail!("the parcel is too heavy to ship");
+                } else {
+                    Ok(())
+                }
+      style: secondary
+      start: 135
+      end: 258
+    - source: |-
+        {
+                    eyre::bail!("the parcel is too heavy to ship");
+                }
+      style: secondary
+      start: 151
+      end: 222
+    - source: eyre::bail!("the parcel is too heavy to ship");
+      style: secondary
+      start: 165
+      end: 212
+    - source: "#[cfg(test)]"
+      style: secondary
+      start: 0
+      end: 12
+    - source: |-
+        mod tests {
+            fn shipping(weight: u32) -> eyre::Result<()> {
+                if weight < 20 {
+                    Ok(())
+                } else if weight > 500 {
+                    eyre::bail!("the parcel is too heavy to ship");
+                } else {
+                    Ok(())
+                }
+            }
+        }
+      style: secondary
+      start: 13
+      end: 266
+    - source: eyre::bail
+      style: secondary
+      start: 165
+      end: 175

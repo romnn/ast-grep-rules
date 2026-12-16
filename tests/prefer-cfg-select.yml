@@ -1,0 +1,38 @@
+id: prefer-cfg-select
+valid:
+  - |
+    pub const fn compression_level(&self) -> u32 {
+        cfg_select! {
+            feature = "gzip" => self.level,
+            _ => 0,
+        }
+    }
+  - |
+    #[cfg(not(debug_assertions))]
+    fn release_only() {}
+  - |
+    #[cfg(windows)]
+    fn on_windows() {}
+    #[cfg(not(target_os = "android"))]
+    fn off_android() {}
+invalid:
+  - |
+    pub const fn compression_level(&self) -> u32 {
+        #[cfg(feature = "gzip")]
+        {
+            self.level
+        }
+        #[cfg(not(feature = "gzip"))]
+        0
+    }
+  - |
+    #[cfg(feature = "gzip")]
+    pub async fn pack(archive: &Archive) -> Packed {
+        compress(archive).await
+    }
+
+    /// Stores the archive as is, since this build has no compression.
+    #[cfg(not(feature = "gzip"))]
+    pub async fn pack(_archive: &Archive) -> Packed {
+        Packed::Stored
+    }

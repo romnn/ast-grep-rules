@@ -1,0 +1,36 @@
+#!/bin/sh
+# Copies the named rule packs into the project's .ast-grep/shared, replacing what was there.
+#
+# mise runs this as the tool's postinstall hook, which sets MISE_PROJECT_ROOT.
+# The project commits the copy, so the rules ast-grep reads always belong to the version that
+# mise.lock pins.
+
+set -eu
+
+packs_dir=$(dirname "$0")
+dest="${MISE_PROJECT_ROOT:?install runs as a mise postinstall hook, which sets MISE_PROJECT_ROOT}/.ast-grep/shared"
+
+# Check every pack before touching the copy, so a typo leaves the previous copy in place.
+[ "$#" -gt 0 ] || { echo "usage: install PACK..." >&2; exit 2; }
+for pack in "$@"; do
+    case "$pack" in
+    "" | */* | .*) ;;
+    *) [ -d "$packs_dir/$pack" ] && continue ;;
+    esac
+    echo "unknown pack '$pack': see https://github.com/romnn/ast-grep-rules#packs" >&2
+    exit 2
+done
+
+rm -rf "$dest"
+mkdir -p "$dest"
+for pack in "$@"; do
+    cp -R "$packs_dir/$pack" "$dest/"
+done
+cp "$packs_dir/LICENSE" "$dest/"
+cat >"$dest/README.md" <<'EOF'
+# Shared ast-grep rules
+
+Copied from [ast-grep-rules](https://github.com/romnn/ast-grep-rules) by mise, at the version
+`mise.lock` pins. Do not edit these files: `mise install` replaces them. Change a rule upstream,
+or suppress a finding with an `ast-grep-ignore` comment.
+EOF

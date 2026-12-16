@@ -1,0 +1,57 @@
+id: panic-expectation-on-the-panicking-line
+snapshots:
+  "#[cfg(test)]\n#[expect(clippy::panic, reason = \"covers the whole test module\")]\nmod tests {}\n":
+    labels:
+    - source: "#[expect(clippy::panic, reason = \"covers the whole test module\")]"
+      style: primary
+      start: 13
+      end: 78
+    - source: mod tests {}
+      style: secondary
+      start: 79
+      end: 91
+  "#[expect(clippy::indexing_slicing, reason = \"covers every method of the impl\")]\nimpl Board {\n    fn square(&self) -> u8 {\n        self.squares[4]\n    }\n}\n":
+    labels:
+    - source: "#[expect(clippy::indexing_slicing, reason = \"covers every method of the impl\")]"
+      style: primary
+      start: 0
+      end: 79
+    - source: |-
+        impl Board {
+            fn square(&self) -> u8 {
+                self.squares[4]
+            }
+        }
+      style: secondary
+      start: 80
+      end: 153
+  "#[expect(clippy::unwrap_used, reason = \"the palette stores only known codes\")]\nfn color(&self) -> Color {\n    Color::from_code(self.raw()).unwrap()\n}\n":
+    labels:
+    - source: "#[expect(clippy::unwrap_used, reason = \"the palette stores only known codes\")]"
+      style: primary
+      start: 0
+      end: 78
+    - source: |-
+        fn color(&self) -> Color {
+            Color::from_code(self.raw()).unwrap()
+        }
+      style: secondary
+      start: 79
+      end: 149
+  "#[inline]\n#[expect(\n    clippy::expect_used,\n    reason = \"spread over several lines on a function\"\n)]\npub fn last(&self) -> char {\n    self.letters.last().copied().expect(\"letters is never empty\")\n}\n":
+    labels:
+    - source: |-
+        #[expect(
+            clippy::expect_used,
+            reason = "spread over several lines on a function"
+        )]
+      style: primary
+      start: 10
+      end: 102
+    - source: |-
+        pub fn last(&self) -> char {
+            self.letters.last().copied().expect("letters is never empty")
+        }
+      style: secondary
+      start: 103
+      end: 199

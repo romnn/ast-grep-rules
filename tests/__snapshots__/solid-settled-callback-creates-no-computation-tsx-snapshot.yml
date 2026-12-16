@@ -1,0 +1,349 @@
+id: solid-settled-callback-creates-no-computation-tsx
+snapshots:
+  "createTrackedEffect(() => {\n  createEffect(\n    () => query(),\n    query => search(query)\n  );\n});\n":
+    labels:
+    - source: |-
+        createEffect(
+            () => query(),
+            query => search(query)
+          )
+      style: primary
+      start: 30
+      end: 93
+    - source: createEffect
+      style: secondary
+      start: 30
+      end: 42
+    - source: createTrackedEffect
+      style: secondary
+      start: 0
+      end: 19
+    - source: |-
+        createTrackedEffect(() => {
+          createEffect(
+            () => query(),
+            query => search(query)
+          );
+        })
+      style: secondary
+      start: 0
+      end: 97
+    - source: |-
+        (() => {
+          createEffect(
+            () => query(),
+            query => search(query)
+          );
+        })
+      style: secondary
+      start: 19
+      end: 97
+    - source: |-
+        () => {
+          createEffect(
+            () => query(),
+            query => search(query)
+          );
+        }
+      style: secondary
+      start: 20
+      end: 96
+  "createTrackedEffect(() => {\n  createSignal(/* Seed from the current filter. */ () => props.filter);\n});\n":
+    labels:
+    - source: createSignal(/* Seed from the current filter. */ () => props.filter)
+      style: primary
+      start: 30
+      end: 98
+    - source: createSignal
+      style: secondary
+      start: 30
+      end: 42
+    - source: () => props.filter
+      style: secondary
+      start: 79
+      end: 97
+    - source: () => props.filter
+      style: secondary
+      start: 79
+      end: 97
+    - source: createTrackedEffect
+      style: secondary
+      start: 0
+      end: 19
+    - source: |-
+        createTrackedEffect(() => {
+          createSignal(/* Seed from the current filter. */ () => props.filter);
+        })
+      style: secondary
+      start: 0
+      end: 102
+    - source: |-
+        (() => {
+          createSignal(/* Seed from the current filter. */ () => props.filter);
+        })
+      style: secondary
+      start: 19
+      end: 102
+    - source: |-
+        () => {
+          createSignal(/* Seed from the current filter. */ () => props.filter);
+        }
+      style: secondary
+      start: 20
+      end: 101
+  "export const useTitle = props => {\n  onSettled(() => createMemo(() => props.title));\n};\n":
+    labels:
+    - source: createMemo(() => props.title)
+      style: primary
+      start: 53
+      end: 82
+    - source: createMemo
+      style: secondary
+      start: 53
+      end: 63
+    - source: onSettled
+      style: secondary
+      start: 37
+      end: 46
+    - source: useTitle
+      style: secondary
+      start: 13
+      end: 21
+    - source: |-
+        useTitle = props => {
+          onSettled(() => createMemo(() => props.title));
+        }
+      style: secondary
+      start: 13
+      end: 86
+    - source: |-
+        props => {
+          onSettled(() => createMemo(() => props.title));
+        }
+      style: secondary
+      start: 24
+      end: 86
+    - source: onSettled(() => createMemo(() => props.title))
+      style: secondary
+      start: 37
+      end: 83
+    - source: (() => createMemo(() => props.title))
+      style: secondary
+      start: 46
+      end: 83
+    - source: () => createMemo(() => props.title)
+      style: secondary
+      start: 47
+      end: 82
+  "function Cart() {\n  onSettled(function () {\n    if (loaded) {\n      const total = createMemo(() => price() * quantity());\n    }\n  });\n}\n":
+    labels:
+    - source: createMemo(() => price() * quantity())
+      style: primary
+      start: 82
+      end: 120
+    - source: createMemo
+      style: secondary
+      start: 82
+      end: 92
+    - source: onSettled
+      style: secondary
+      start: 20
+      end: 29
+    - source: Cart
+      style: secondary
+      start: 9
+      end: 13
+    - source: |-
+        function Cart() {
+          onSettled(function () {
+            if (loaded) {
+              const total = createMemo(() => price() * quantity());
+            }
+          });
+        }
+      style: secondary
+      start: 0
+      end: 135
+    - source: |-
+        onSettled(function () {
+            if (loaded) {
+              const total = createMemo(() => price() * quantity());
+            }
+          })
+      style: secondary
+      start: 20
+      end: 132
+    - source: |-
+        (function () {
+            if (loaded) {
+              const total = createMemo(() => price() * quantity());
+            }
+          })
+      style: secondary
+      start: 29
+      end: 132
+    - source: |-
+        function () {
+            if (loaded) {
+              const total = createMemo(() => price() * quantity());
+            }
+          }
+      style: secondary
+      start: 30
+      end: 131
+  "function ColorWheel() {\n  onSettled(() => {\n    const ctx = wheel.getContext(\"2d\");\n    createTrackedEffect(() => paintWheel(ctx, hue()));\n  });\n}\n":
+    labels:
+    - source: createTrackedEffect(() => paintWheel(ctx, hue()))
+      style: primary
+      start: 88
+      end: 137
+    - source: createTrackedEffect
+      style: secondary
+      start: 88
+      end: 107
+    - source: onSettled
+      style: secondary
+      start: 26
+      end: 35
+    - source: ColorWheel
+      style: secondary
+      start: 9
+      end: 19
+    - source: |-
+        function ColorWheel() {
+          onSettled(() => {
+            const ctx = wheel.getContext("2d");
+            createTrackedEffect(() => paintWheel(ctx, hue()));
+          });
+        }
+      style: secondary
+      start: 0
+      end: 146
+    - source: |-
+        onSettled(() => {
+            const ctx = wheel.getContext("2d");
+            createTrackedEffect(() => paintWheel(ctx, hue()));
+          })
+      style: secondary
+      start: 26
+      end: 143
+    - source: |-
+        (() => {
+            const ctx = wheel.getContext("2d");
+            createTrackedEffect(() => paintWheel(ctx, hue()));
+          })
+      style: secondary
+      start: 35
+      end: 143
+    - source: |-
+        () => {
+            const ctx = wheel.getContext("2d");
+            createTrackedEffect(() => paintWheel(ctx, hue()));
+          }
+      style: secondary
+      start: 36
+      end: 142
+  "function SearchBox(props) {\n  onSettled(() => {\n    const pending = createDeferred(() => props.term);\n  });\n}\n":
+    labels:
+    - source: createDeferred(() => props.term)
+      style: primary
+      start: 68
+      end: 100
+    - source: createDeferred
+      style: secondary
+      start: 68
+      end: 82
+    - source: onSettled
+      style: secondary
+      start: 30
+      end: 39
+    - source: SearchBox
+      style: secondary
+      start: 9
+      end: 18
+    - source: |-
+        function SearchBox(props) {
+          onSettled(() => {
+            const pending = createDeferred(() => props.term);
+          });
+        }
+      style: secondary
+      start: 0
+      end: 109
+    - source: |-
+        onSettled(() => {
+            const pending = createDeferred(() => props.term);
+          })
+      style: secondary
+      start: 30
+      end: 106
+    - source: |-
+        (() => {
+            const pending = createDeferred(() => props.term);
+          })
+      style: secondary
+      start: 39
+      end: 106
+    - source: |-
+        () => {
+            const pending = createDeferred(() => props.term);
+          }
+      style: secondary
+      start: 40
+      end: 105
+  "function TodoEditor(props) {\n  onSettled(() => {\n    const [title] = createSignal(() => props.title);\n  });\n}\n":
+    labels:
+    - source: createSignal(() => props.title)
+      style: primary
+      start: 69
+      end: 100
+    - source: createSignal
+      style: secondary
+      start: 69
+      end: 81
+    - source: () => props.title
+      style: secondary
+      start: 82
+      end: 99
+    - source: () => props.title
+      style: secondary
+      start: 82
+      end: 99
+    - source: onSettled
+      style: secondary
+      start: 31
+      end: 40
+    - source: TodoEditor
+      style: secondary
+      start: 9
+      end: 19
+    - source: |-
+        function TodoEditor(props) {
+          onSettled(() => {
+            const [title] = createSignal(() => props.title);
+          });
+        }
+      style: secondary
+      start: 0
+      end: 109
+    - source: |-
+        onSettled(() => {
+            const [title] = createSignal(() => props.title);
+          })
+      style: secondary
+      start: 31
+      end: 106
+    - source: |-
+        (() => {
+            const [title] = createSignal(() => props.title);
+          })
+      style: secondary
+      start: 40
+      end: 106
+    - source: |-
+        () => {
+            const [title] = createSignal(() => props.title);
+          }
+      style: secondary
+      start: 41
+      end: 105

@@ -1,0 +1,63 @@
+id: proto-service-first
+valid:
+  # Imports and options come first, then the service, then its messages.
+  - |
+    syntax = "proto3";
+    package weather.v1;
+
+    import "google/protobuf/timestamp.proto";
+
+    option go_package = "example.com/weather/v1";
+
+    service ForecastService {
+      rpc GetForecast(GetForecastRequest) returns (Forecast);
+    }
+
+    message GetForecastRequest {
+      string city = 1;
+    }
+
+    message Forecast {
+      google.protobuf.Timestamp issued_at = 1;
+    }
+  # A file without a service.
+  - |
+    syntax = "proto3";
+    message Coordinates {
+      double latitude = 1;
+      double longitude = 2;
+    }
+invalid:
+  # A message before the service.
+  - |
+    syntax = "proto3";
+    message GetForecastRequest {
+      string city = 1;
+    }
+
+    service ForecastService {
+      rpc GetForecast(GetForecastRequest) returns (GetForecastRequest);
+    }
+  # An enum before the service.
+  - |
+    syntax = "proto3";
+    enum Unit {
+      UNIT_UNSPECIFIED = 0;
+      UNIT_CELSIUS = 1;
+    }
+
+    service ForecastService {
+      rpc GetForecast(Unit) returns (Unit);
+    }
+  # An extension before the service.
+  - |
+    syntax = "proto2";
+    import "google/protobuf/descriptor.proto";
+
+    extend google.protobuf.FieldOptions {
+      optional string unit_label = 50000;
+    }
+
+    service ForecastService {
+      rpc GetForecast(Empty) returns (Empty);
+    }

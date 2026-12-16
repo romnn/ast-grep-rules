@@ -1,0 +1,101 @@
+id: solid-cleanup-writes-no-state-typescript
+snapshots:
+  "onCleanup(() => setActiveQuery(\"\"));\n":
+    labels:
+    - source: setActiveQuery("")
+      style: primary
+      start: 16
+      end: 34
+    - source: onCleanup
+      style: secondary
+      start: 0
+      end: 9
+    - source: onCleanup(() => setActiveQuery(""))
+      style: secondary
+      start: 0
+      end: 35
+    - source: (() => setActiveQuery(""))
+      style: secondary
+      start: 9
+      end: 35
+    - source: () => setActiveQuery("")
+      style: secondary
+      start: 10
+      end: 34
+    - source: setActiveQuery
+      style: secondary
+      start: 16
+      end: 30
+  "onCleanup(() => {\n  closed = true;\n  setMessages([]);\n});\n":
+    labels:
+    - source: setMessages([])
+      style: primary
+      start: 37
+      end: 52
+    - source: onCleanup
+      style: secondary
+      start: 0
+      end: 9
+    - source: |-
+        onCleanup(() => {
+          closed = true;
+          setMessages([]);
+        })
+      style: secondary
+      start: 0
+      end: 56
+    - source: |-
+        (() => {
+          closed = true;
+          setMessages([]);
+        })
+      style: secondary
+      start: 9
+      end: 56
+    - source: |-
+        () => {
+          closed = true;
+          setMessages([]);
+        }
+      style: secondary
+      start: 10
+      end: 55
+    - source: setMessages
+      style: secondary
+      start: 37
+      end: 48
+  "onCleanup(function () {\n  refresh(photos);\n});\n":
+    labels:
+    - source: refresh(photos)
+      style: primary
+      start: 26
+      end: 41
+    - source: onCleanup
+      style: secondary
+      start: 0
+      end: 9
+    - source: |-
+        onCleanup(function () {
+          refresh(photos);
+        })
+      style: secondary
+      start: 0
+      end: 45
+    - source: |-
+        (function () {
+          refresh(photos);
+        })
+      style: secondary
+      start: 9
+      end: 45
+    - source: |-
+        function () {
+          refresh(photos);
+        }
+      style: secondary
+      start: 10
+      end: 44
+    - source: refresh
+      style: secondary
+      start: 26
+      end: 33

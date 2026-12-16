@@ -1,0 +1,26 @@
+ruleDirs:
+  - packs
+testConfigs:
+  - testDir: tests
+customLanguages:
+  proto:
+    libraryPath:
+      x86_64-unknown-linux-gnu: packs/proto/grammar/x86_64-unknown-linux-gnu.so
+      aarch64-unknown-linux-gnu: packs/proto/grammar/aarch64-unknown-linux-gnu.so
+      x86_64-apple-darwin: packs/proto/grammar/x86_64-apple-darwin.dylib
+      aarch64-apple-darwin: packs/proto/grammar/aarch64-apple-darwin.dylib
+      x86_64-pc-windows-msvc: packs/proto/grammar/x86_64-pc-windows-msvc.dll
+    extensions: [proto]
+    expandoChar: _
+  dockerfile:
+    libraryPath:
+      x86_64-unknown-linux-gnu: packs/dockerfile/grammar/x86_64-unknown-linux-gnu.so
+      aarch64-unknown-linux-gnu: packs/dockerfile/grammar/aarch64-unknown-linux-gnu.so
+      x86_64-apple-darwin: packs/dockerfile/grammar/x86_64-apple-darwin.dylib
+      aarch64-apple-darwin: packs/dockerfile/grammar/aarch64-apple-darwin.dylib
+      x86_64-pc-windows-msvc: packs/dockerfile/grammar/x86_64-pc-windows-msvc.dll
+    extensions: [dockerfile]
+    expandoChar: _
+# ast-grep picks a language by extension, and a Dockerfile usually has none.
+languageGlobs:
+  dockerfile: [Dockerfile, "*.Dockerfile", "Dockerfile.*"]

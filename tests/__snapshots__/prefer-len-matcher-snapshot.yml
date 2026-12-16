@@ -1,0 +1,36 @@
+id: prefer-len-matcher
+snapshots:
+  "fn todo_list(board: Board) {\n    assert_that!(\n        board.done_column.tasks.len(),\n        eq(7)\n    );\n}\n":
+    labels:
+    - source: |-
+        assert_that!(
+                board.done_column.tasks.len(),
+                eq(7)
+            )
+      style: primary
+      start: 33
+      end: 105
+  "fn todo_list(board: Board, filter: Filter) {\n    assert_that!(open_tasks(&board, &filter).len(), eq(5));\n}\n":
+    labels:
+    - source: assert_that!(open_tasks(&board, &filter).len(), eq(5))
+      style: primary
+      start: 49
+      end: 103
+  "fn todo_list(tasks: Vec<Task>) {\n    assert_that!(tasks.len(), eq(0));\n}\n":
+    labels:
+    - source: assert_that!(tasks.len(), eq(0))
+      style: primary
+      start: 37
+      end: 69
+  "fn todo_list(tasks: Vec<Task>) {\n    assert_that!(tasks.len(), eq(4));\n}\n":
+    labels:
+    - source: assert_that!(tasks.len(), eq(4))
+      style: primary
+      start: 37
+      end: 69
+  "fn todo_list(tasks: Vec<Task>) {\n    assert_that!(tasks.len(), ge(2), \"the list needs at least two tasks\");\n}\n":
+    labels:
+    - source: assert_that!(tasks.len(), ge(2), "the list needs at least two tasks")
+      style: primary
+      start: 37
+      end: 106

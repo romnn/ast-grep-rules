@@ -1,0 +1,19 @@
+id: no-thread-sleep-in-async
+valid:
+  - |
+    fn poll_server() {
+        std::thread::sleep(Duration::from_millis(250));
+    }
+  - |
+    async fn poll_server() {
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+invalid:
+  - |
+    async fn poll_server() {
+        std::thread::sleep(Duration::from_millis(250));
+    }
+  - |
+    async fn poll_server() {
+        thread::sleep(Duration::from_millis(250));
+    }

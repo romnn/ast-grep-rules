@@ -1,0 +1,45 @@
+id: prefer-eyre-result
+valid:
+  - |
+    fn open_cart() -> eyre::Result<Cart> {
+        restore_cart()
+    }
+  - |
+    fn open_cart() -> Result<Cart, color_eyre::eyre::Report> {
+        restore_cart()
+    }
+  - |
+    fn parse_price(text: &str) -> Result<Price, PriceError> {
+        text.parse()
+    }
+  - |
+    fn summarize() -> Result<Receipt, audit::Report> {
+        print_receipt()
+    }
+  - |
+    impl Inventory for MemoryInventory {
+        type Error = eyre::Report;
+    }
+  - |
+    fn bridge<V>(outcome: eyre::Result<V>) -> Result<V, anyhow::Error> {
+        outcome.map_err(anyhow::Error::from)
+    }
+invalid:
+  - |
+    fn open_cart() -> Result<Cart, eyre::Report> {
+        restore_cart()
+    }
+  - |
+    fn open_cart() -> std::result::Result<Cart, eyre::Report> {
+        restore_cart()
+    }
+  - |
+    fn price_all(items: Vec<Item>) -> eyre::Result<Vec<Price>> {
+        items.into_iter().map(price).collect::<Result<Vec<_>, eyre::Report>>()
+    }
+  - |
+    impl<V> Bridge<V> for Result<V, eyre::Report> {
+        fn bridge(self) -> Result<V, anyhow::Error> {
+            self.map_err(Into::into)
+        }
+    }

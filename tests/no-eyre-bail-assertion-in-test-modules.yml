@@ -1,0 +1,101 @@
+id: no-eyre-bail-assertion-in-test-modules
+valid:
+  # Outside a test module a guard may bail.
+  - |
+    fn add_item(cart: &mut Vec<String>, sku: &str) -> eyre::Result<()> {
+        if sku.is_empty() {
+            eyre::bail!("an item needs a SKU");
+        }
+        cart.push(sku.to_owned());
+        Ok(())
+    }
+  # The matcher form is what the rule asks for.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn cart_total(total: u64) -> eyre::Result<()> {
+            assert_that!(total, ge(100));
+            Ok(())
+        }
+    }
+  # A `let .. else` that bails is not an assertion.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn first_item(items: &[&str]) -> eyre::Result<()> {
+            let Some(first) = items.first() else {
+                eyre::bail!("the cart has no items");
+            };
+            Ok(())
+        }
+    }
+  # A match arm that bails on an unexpected success.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn rejects_bad_quantity() -> eyre::Result<()> {
+            match "-3".parse::<u8>() {
+                Ok(_) => eyre::bail!("a negative quantity should not parse"),
+                Err(_) => Ok(()),
+            }
+        }
+    }
+  # An `else` branch that bails.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn discount(percent: u8) -> eyre::Result<()> {
+            if percent <= 50 {
+                Ok(())
+            } else {
+                eyre::bail!("discounts above half the price are not supported")
+            }
+        }
+    }
+  # An `if let` that destructures.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn coupon(code: Option<&str>) -> eyre::Result<()> {
+            if let Some(code) = code {
+                eyre::bail!("no coupon expected, got {code}");
+            }
+            Ok(())
+        }
+    }
+invalid:
+  # A guard that bails, with and without a trailing semicolon.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn cart_total(total: u64) -> eyre::Result<()> {
+            if total < 100 {
+                eyre::bail!("the total is below the minimum order");
+            }
+            Ok(())
+        }
+    }
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn cart_total(total: u64) -> eyre::Result<()> {
+            if total < 100 {
+                eyre::bail!("the total is below the minimum order")
+            }
+            Ok(())
+        }
+    }
+  # The guard of an `else if`.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn shipping(weight: u32) -> eyre::Result<()> {
+            if weight < 20 {
+                Ok(())
+            } else if weight > 500 {
+                eyre::bail!("the parcel is too heavy to ship");
+            } else {
+                Ok(())
+            }
+        }
+    }

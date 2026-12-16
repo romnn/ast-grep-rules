@@ -1,0 +1,51 @@
+id: prefer-len-matcher
+valid:
+  # The matcher forms.
+  - |
+    fn todo_list(tasks: Vec<Task>) {
+        assert_that!(tasks, len(eq(4)));
+    }
+  - |
+    fn todo_list(tasks: Vec<Task>) {
+        assert_that!(tasks, is_empty());
+    }
+  # A `.len()` nested inside the asserted expression.
+  - |
+    fn long_titles(titles: Vec<String>) {
+        assert_that!(titles.iter().filter(|title| title.len() > 10).count(), eq(1));
+    }
+  - |
+    fn checklist_size(lists: Vec<Vec<Task>>) {
+        assert_that!(sum_by(&lists, |list| list.len()), eq(9));
+    }
+  # A `.len()` in the failure message.
+  - |
+    fn overdue(late: Vec<&Task>, all: Vec<Task>) {
+        assert_that!(late, is_empty(), "{} of {} tasks are overdue", late.len(), all.len());
+    }
+invalid:
+  - |
+    fn todo_list(tasks: Vec<Task>) {
+        assert_that!(tasks.len(), eq(4));
+    }
+  - |
+    fn todo_list(tasks: Vec<Task>) {
+        assert_that!(tasks.len(), eq(0));
+    }
+  - |
+    fn todo_list(tasks: Vec<Task>) {
+        assert_that!(tasks.len(), ge(2), "the list needs at least two tasks");
+    }
+  # A call with arguments before `.len()`.
+  - |
+    fn todo_list(board: Board, filter: Filter) {
+        assert_that!(open_tasks(&board, &filter).len(), eq(5));
+    }
+  # A field path across several lines.
+  - |
+    fn todo_list(board: Board) {
+        assert_that!(
+            board.done_column.tasks.len(),
+            eq(7)
+        );
+    }

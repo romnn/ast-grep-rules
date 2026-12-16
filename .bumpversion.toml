@@ -1,0 +1,7 @@
+[tool.bumpversion]
+current_version = "0.0.0"
+commit = true
+tag = true
+additional_files = [
+  "CHANGELOG.md"
+]

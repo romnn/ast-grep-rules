@@ -1,0 +1,56 @@
+id: prefer-inspect-err
+valid:
+  # The log already sits in its own `inspect_err`.
+  - |
+    fn fetch_page() {
+        let body = client.get(url)
+            .inspect_err(|err| tracing::error!(?err, "request failed"))
+            .map_err(|_| FetchError::Request);
+    }
+  - |
+    fn fetch_page() {
+        let header = response.header("etag")
+            .ok_or_else(FetchError::missing_etag)
+            .inspect_err(|_| tracing::warn!("response carried no etag"));
+    }
+  # A closure that binds a value shares it between the log and the error.
+  - |
+    fn fetch_page() {
+        let body = client.get(url).map_err(|err| {
+            let code = err.code();
+            tracing::error!(code, "request failed");
+            FetchError::Status { code }
+        });
+    }
+invalid:
+  - |
+    fn fetch_page() {
+        let body = client.get(url).map_err(|err| {
+            tracing::error!(?err, "request failed");
+            FetchError::Request
+        });
+    }
+  - |
+    fn fetch_page() {
+        let header = response.header("etag").ok_or_else(|| {
+            tracing::warn!("response carried no etag");
+            FetchError::missing_etag()
+        });
+    }
+  # An ignored parameter.
+  - |
+    fn fetch_page() {
+        let timeout = parse_seconds(raw).map_err(|_| {
+            tracing::info!(?raw, "timeout is not a number");
+            FetchError::Timeout
+        });
+    }
+  # A comment between the statements.
+  - |
+    fn fetch_page() {
+        let header = response.header("etag").ok_or_else(|| {
+            // Every cached page must carry an etag.
+            tracing::warn!("response carried no etag");
+            FetchError::missing_etag()
+        });
+    }

@@ -1,0 +1,74 @@
+id: no-eyre-ensure-in-test-modules
+valid:
+  # Outside a test module `ensure!` is fine.
+  - |
+    fn load_port(port: u16) -> eyre::Result<()> {
+        eyre::ensure!(port != 0, "the config needs a port");
+        Ok(())
+    }
+  # The matcher form is what the rule asks for.
+  - |
+    #[cfg(test)]
+    mod tests {
+        #[googletest::test]
+        fn load_port(port: u16) -> eyre::Result<()> {
+            assert_that!(port, ne(0));
+            Ok(())
+        }
+    }
+  # `cfg(any(.., test))` also builds outside tests.
+  - |
+    #[cfg(any(feature = "yaml", test))]
+    mod loader {
+        fn load_port(port: u16) -> eyre::Result<()> {
+            eyre::ensure!(port != 0, "the config needs a port");
+            Ok(())
+        }
+    }
+  # Another crate's `ensure!` is out of scope.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn load_port(port: u16) -> anyhow::Result<()> {
+            anyhow::ensure!(port != 0, "the config needs a port");
+            Ok(())
+        }
+    }
+invalid:
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn read_timeout(seconds: u32) -> eyre::Result<()> {
+            eyre::ensure!(seconds < 60, "the timeout is too long");
+            Ok(())
+        }
+    }
+  # An imported `ensure!`.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn read_timeout(seconds: u32) -> eyre::Result<()> {
+            ensure!(seconds < 60, "the timeout is too long");
+            Ok(())
+        }
+    }
+  # `cfg(all(test, ..))` is test-only.
+  - |
+    #[cfg(all(test, feature = "toml"))]
+    mod tests {
+        fn read_timeout(seconds: u32) -> eyre::Result<()> {
+            eyre::ensure!(seconds < 60, "the timeout is too long");
+            Ok(())
+        }
+    }
+  # A nested module, through `color_eyre`.
+  - |
+    #[cfg(test)]
+    mod tests {
+        mod env {
+            fn read_timeout(seconds: u32) -> eyre::Result<()> {
+                color_eyre::eyre::ensure!(seconds < 60, "the timeout is too long");
+                Ok(())
+            }
+        }
+    }

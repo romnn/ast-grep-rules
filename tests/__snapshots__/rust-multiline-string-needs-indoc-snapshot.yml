@@ -1,0 +1,62 @@
+id: rust-multiline-string-needs-indoc
+snapshots:
+  "#[doc = \"summary line\\ndetail line\"]\npub struct Report;\n":
+    labels:
+    - source: "\"summary line\\ndetail line\""
+      style: primary
+      start: 8
+      end: 35
+  "fn banner() {\n    let text = \"welcome\ngoodbye\";\n}\n":
+    labels:
+    - source: |-
+        "welcome
+        goodbye"
+      style: primary
+      start: 29
+      end: 46
+    - source: |-
+        welcome
+        goodbye
+      style: secondary
+      start: 30
+      end: 45
+  "fn banner() {\n    let text = r#\"welcome\ngoodbye\"#;\n}\n":
+    labels:
+    - source: |-
+        r#"welcome
+        goodbye"#
+      style: primary
+      start: 29
+      end: 49
+    - source: |-
+        welcome
+        goodbye
+      style: secondary
+      start: 32
+      end: 47
+  "fn footer() {\n    let text = \"page 3\\nof 9\nend\";\n}\n":
+    labels:
+    - source: |-
+        "page 3\nof 9
+        end"
+      style: primary
+      start: 29
+      end: 47
+  "fn render() { html.push_str(\"</li>\\n</ul>\\n\"); }\n":
+    labels:
+    - source: "\"</li>\\n</ul>\\n\""
+      style: primary
+      start: 28
+      end: 44
+  "fn render() { let text = \"header\\nrow\\n\"; }\n":
+    labels:
+    - source: "\"header\\nrow\\n\""
+      style: primary
+      start: 25
+      end: 40
+  "fn render() { let text = \"top\\n\\nbottom\"; }\n":
+    labels:
+    - source: "\"top\\n\\nbottom\""
+      style: primary
+      start: 25
+      end: 40

@@ -1,0 +1,174 @@
+id: no-hand-listed-enum-variants
+valid:
+  - |
+    #[derive(Clone, Copy, Debug, strum::EnumIter)]
+    enum Shape { Circle, Square, Triangle }
+    fn shapes() -> impl Iterator<Item = Shape> {
+        use strum::IntoEnumIterator;
+        Shape::iter()
+    }
+  - |
+    const WARM_COLORS: [Color; 2] = [Color::Red, Color::Orange];
+  - |
+    static TRANSIENT: &[ErrorKind] = &[ErrorKind::TimedOut, ErrorKind::Interrupted];
+  - |
+    impl Span {
+        const ALL: [i64; 2] = [i64::MIN, i64::MAX];
+    }
+  - |
+    impl Gauge {
+        const ALL: [u16; 2] = [Self::LOW, Self::HIGH];
+    }
+  - |
+    impl Toppings {
+        const ALL: Self = Self { cheese: true, olives: true };
+    }
+  - |
+    const ALL_ONES: [u8; 3] = [1, 1, 1];
+  - |
+    fn all() -> impl Iterator<Item = Suit> {
+        Suit::iter().filter(|suit| !suit.is_joker())
+    }
+  - |
+    fn all_tasks_closed() {
+        for state in [TaskState::Done, TaskState::Archived] {
+            close(state);
+        }
+    }
+  - |
+    fn all() -> [Unit; 2] {
+        let units = [Unit::Meter, Unit::Foot];
+        units.map(scale)
+    }
+  - |
+    fn review() {
+        let open = [Ticket::New, Ticket::InProgress];
+        assert_open(&open);
+    }
+  - |
+    fn all() -> Vec<Size> {
+        vec![Size::Small, custom_size()]
+    }
+  - |
+    fn paint_pair() {
+        for color in [Color::Red, Color::Blue] {
+            paint(color);
+        }
+    }
+  - |
+    fn draw_mixed() {
+        for item in [Shape::Circle, Fruit::Apple, Shape::Square] {
+            draw(item);
+        }
+    }
+  - |
+    fn corners() {
+        for (shape, corners) in [(Shape::Triangle, 3), (Shape::Square, 4), (Shape::Pentagon, 5)] {
+            assert_eq!(count_corners(shape), corners);
+        }
+    }
+  - |
+    fn is_primary() -> bool {
+        [Color::Red, Color::Green, Color::Blue].contains(&pick())
+    }
+  - |
+    fn expected_sizes() {
+        let sizes: HashSet<Size> = [Size::Small, Size::Medium, Size::Large].into_iter().collect();
+        verify(sizes);
+    }
+  - |
+    fn expected_labels() {
+        let want: Vec<Label> = [Size::Small, Size::Medium, Size::Large].into_iter().map(Label::from).collect();
+        verify(want);
+    }
+  - |
+    fn draw_every_shape() {
+        for shape in Shape::iter() {
+            draw(shape);
+        }
+    }
+invalid:
+  - |
+    impl Shape {
+        const ALL: [Self; 3] = [Self::Circle, Self::Square, Self::Triangle];
+    }
+  - |
+    impl Severity {
+        pub const ALL: [Severity; 2] = [
+            Severity::Error,
+            // Warnings follow errors.
+            Severity::Warning,
+        ];
+    }
+  - |
+    pub const VARIANTS: &[Suit] = &[Suit::Hearts, Suit::Spades, Suit::Clubs];
+  - |
+    static ALL_CORNERS: &[grid::Corner] = &[grid::Corner::TopLeft, grid::Corner::BottomRight];
+  - |
+    const DIRECTION_VARIANTS: [Direction; 2] = [Direction::Up, Direction::Down];
+  - |
+    impl Coin {
+        fn all() -> [Coin; 2] {
+            [Self::Heads, Self::Tails]
+        }
+    }
+  - |
+    impl Coin {
+        fn variants() -> &'static [Coin] {
+            &[Self::Heads, Self::Tails]
+        }
+    }
+  - |
+    impl Coin {
+        fn all_sides() -> impl Iterator<Item = Self> {
+            [Self::Heads, Self::Tails].into_iter()
+        }
+    }
+  - |
+    impl Coin {
+        fn all() -> Vec<Coin> {
+            vec![Self::Heads, Self::Tails]
+        }
+    }
+  - |
+    fn all() -> [Switch; 2] {
+        return [Switch::On, Switch::Off];
+    }
+  - |
+    fn toggle_both() {
+        let variants = [Switch::On, Switch::Off];
+        apply(variants);
+    }
+  - |
+    fn every_size() {
+        for size in [Size::Small, Size::Medium, Size::Large] {
+            render(size);
+        }
+    }
+  - |
+    fn every_priority() {
+        for priority in &[
+            todo::Priority::Low,
+            // Normal is the default for new items.
+            todo::Priority::Normal,
+            todo::Priority::High,
+        ] {
+            render(*priority);
+        }
+    }
+  - |
+    fn drawable_shapes() -> Vec<Shape> {
+        [Shape::Circle, Shape::Square, Shape::Triangle]
+            .into_iter()
+            .filter(|shape| has_area(*shape))
+            .collect()
+    }
+  - |
+    impl Weekday {
+        fn from_name(name: &str) -> Option<Self> {
+            [Self::Monday, Self::Tuesday, Self::Wednesday]
+                .iter()
+                .copied()
+                .find(|day| day.name() == name)
+        }
+    }

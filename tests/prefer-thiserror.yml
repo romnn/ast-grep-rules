@@ -1,0 +1,47 @@
+id: prefer-thiserror
+valid:
+  - |
+    #[derive(thiserror::Error, Debug)]
+    #[error("the shape has a negative radius")]
+    pub struct NegativeRadius;
+  - |
+    pub trait Error: std::fmt::Debug + std::error::Error + 'static {}
+
+    impl<T> Error for T where T: std::fmt::Debug + std::error::Error + 'static {}
+  - |
+    use serde::ser::Error;
+
+    impl Error for EncodeError {
+        fn custom<M: std::fmt::Display>(message: M) -> Self {
+            Self::Message(message.to_string())
+        }
+    }
+  - |
+    impl std::error::Error for ParseFailure {
+        fn provide<'r>(&'r self, demand: &mut std::error::Request<'r>) {
+            demand.provide_ref(&self.trace);
+        }
+    }
+invalid:
+  - |
+    pub struct NegativeRadius;
+
+    impl std::error::Error for NegativeRadius {}
+  - |
+    impl core::error::Error for NegativeRadius {}
+  - |
+    use std::error;
+
+    impl error::Error for CacheError {
+        fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+            Some(&self.inner)
+        }
+    }
+  - |
+    use std::error::Error;
+
+    impl Error for CacheError {}
+  - |
+    use std::{error::Error, fmt};
+
+    impl Error for CacheError {}

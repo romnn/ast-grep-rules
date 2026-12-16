@@ -1,0 +1,29 @@
+id: rust-escaped-quotes-need-raw-string
+valid:
+  # Already raw, or nothing to unescape.
+  - |
+    fn query() -> &'static str { r#"{"op": "sum", "field": "price"}"# }
+  - |
+    fn greeting() -> &'static str { "hello, world" }
+  # Another escape keeps the cooked form, since a raw string cannot express it.
+  - |
+    fn banner() -> String { format!("ready: \"{}\"\t(ok)", 3) }
+  # A byte string is not a string literal this rule rewrites.
+  - |
+    fn header() -> &'static [u8] { b"\"etag\"" }
+  # A line continuation removes the newline and indentation; a raw string would keep them.
+  - |
+    fn joined() -> &'static str {
+        "left \"half\" \
+         right half"
+    }
+invalid:
+  # Escaped quotes in a structured payload.
+  - |
+    fn body() -> &'static str { "{\"item\": \"lamp\", \"qty\": 2}" }
+  # Doubled backslashes in a regular expression.
+  - |
+    fn pattern() -> Regex { Regex::new("^\\d{4}-\\d{2}$").unwrap() }
+  # A single quoted word is enough.
+  - |
+    fn label(name: &str) -> String { format!("\"{name}\"") }

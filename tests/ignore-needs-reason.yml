@@ -1,0 +1,11 @@
+id: ignore-needs-reason
+valid:
+  - |
+    #[ignore = "needs network access"]
+    #[test]
+    fn downloads_archive() {}
+invalid:
+  - |
+    #[ignore]
+    #[test]
+    fn downloads_archive() {}

@@ -1,0 +1,234 @@
+id: solid-show-child-reads-accessor-once
+snapshots:
+  "const card = (\n  <Show when={album()}>\n    {album => {\n      const title = album().title;\n      return <h2>{title}</h2>;\n    }}\n  </Show>\n);\n":
+    labels:
+    - source: |-
+        album => {
+              const title = album().title;
+              return <h2>{title}</h2>;
+            }
+      style: primary
+      start: 44
+      end: 126
+    - source: album
+      style: secondary
+      start: 44
+      end: 49
+    - source: Show
+      style: secondary
+      start: 18
+      end: 22
+    - source: <Show when={album()}>
+      style: secondary
+      start: 17
+      end: 38
+    - source: |-
+        <Show when={album()}>
+            {album => {
+              const title = album().title;
+              return <h2>{title}</h2>;
+            }}
+          </Show>
+      style: secondary
+      start: 17
+      end: 137
+    - source: |-
+        {album => {
+              const title = album().title;
+              return <h2>{title}</h2>;
+            }}
+      style: secondary
+      start: 43
+      end: 127
+    - source: album()
+      style: secondary
+      start: 75
+      end: 82
+  "const card = <Show when={hint()}>{h => renderHint(h())}</Show>;\n":
+    labels:
+    - source: h => renderHint(h())
+      style: primary
+      start: 34
+      end: 54
+    - source: h
+      style: secondary
+      start: 34
+      end: 35
+    - source: Show
+      style: secondary
+      start: 14
+      end: 18
+    - source: <Show when={hint()}>
+      style: secondary
+      start: 13
+      end: 33
+    - source: <Show when={hint()}>{h => renderHint(h())}</Show>
+      style: secondary
+      start: 13
+      end: 62
+    - source: "{h => renderHint(h())}"
+      style: secondary
+      start: 33
+      end: 55
+    - source: h()
+      style: secondary
+      start: 50
+      end: 53
+  "const card = <Show when={todo()}>{todo => (todo().done ? <Checked /> : <Open />)}</Show>;\n":
+    labels:
+    - source: "todo => (todo().done ? <Checked /> : <Open />)"
+      style: primary
+      start: 34
+      end: 80
+    - source: todo
+      style: secondary
+      start: 34
+      end: 38
+    - source: Show
+      style: secondary
+      start: 14
+      end: 18
+    - source: <Show when={todo()}>
+      style: secondary
+      start: 13
+      end: 33
+    - source: "<Show when={todo()}>{todo => (todo().done ? <Checked /> : <Open />)}</Show>"
+      style: secondary
+      start: 13
+      end: 88
+    - source: "{todo => (todo().done ? <Checked /> : <Open />)}"
+      style: secondary
+      start: 33
+      end: 81
+    - source: todo()
+      style: secondary
+      start: 43
+      end: 49
+  "const status = <Match when={sync()}>{s => `${s().synced} / ${s().pending}`}</Match>;\n":
+    labels:
+    - source: s => `${s().synced} / ${s().pending}`
+      style: primary
+      start: 37
+      end: 74
+    - source: s
+      style: secondary
+      start: 37
+      end: 38
+    - source: Match
+      style: secondary
+      start: 16
+      end: 21
+    - source: <Match when={sync()}>
+      style: secondary
+      start: 15
+      end: 36
+    - source: <Match when={sync()}>{s => `${s().synced} / ${s().pending}`}</Match>
+      style: secondary
+      start: 15
+      end: 83
+    - source: "{s => `${s().synced} / ${s().pending}`}"
+      style: secondary
+      start: 36
+      end: 75
+    - source: s()
+      style: secondary
+      start: 45
+      end: 48
+  "const status = <Show when={unread()} keyed={false}>{unread => unread()}</Show>;\n":
+    labels:
+    - source: unread => unread()
+      style: primary
+      start: 52
+      end: 70
+    - source: unread
+      style: secondary
+      start: 52
+      end: 58
+    - source: Show
+      style: secondary
+      start: 16
+      end: 20
+    - source: <Show when={unread()} keyed={false}>
+      style: secondary
+      start: 15
+      end: 51
+    - source: <Show when={unread()} keyed={false}>{unread => unread()}</Show>
+      style: secondary
+      start: 15
+      end: 78
+    - source: "{unread => unread()}"
+      style: secondary
+      start: 51
+      end: 71
+    - source: unread()
+      style: secondary
+      start: 62
+      end: 70
+  "const status = <Show when={unread()}>{(unread) => unread()}</Show>;\n":
+    labels:
+    - source: (unread) => unread()
+      style: primary
+      start: 38
+      end: 58
+    - source: unread
+      style: secondary
+      start: 39
+      end: 45
+    - source: unread
+      style: secondary
+      start: 39
+      end: 45
+    - source: unread
+      style: secondary
+      start: 39
+      end: 45
+    - source: Show
+      style: secondary
+      start: 16
+      end: 20
+    - source: <Show when={unread()}>
+      style: secondary
+      start: 15
+      end: 37
+    - source: <Show when={unread()}>{(unread) => unread()}</Show>
+      style: secondary
+      start: 15
+      end: 66
+    - source: "{(unread) => unread()}"
+      style: secondary
+      start: 37
+      end: 59
+    - source: unread()
+      style: secondary
+      start: 50
+      end: 58
+  "const status = <Show when={upload()}>{u => format(\"progress\", { sent: u().sent })}</Show>;\n":
+    labels:
+    - source: "u => format(\"progress\", { sent: u().sent })"
+      style: primary
+      start: 38
+      end: 81
+    - source: u
+      style: secondary
+      start: 38
+      end: 39
+    - source: Show
+      style: secondary
+      start: 16
+      end: 20
+    - source: <Show when={upload()}>
+      style: secondary
+      start: 15
+      end: 37
+    - source: "<Show when={upload()}>{u => format(\"progress\", { sent: u().sent })}</Show>"
+      style: secondary
+      start: 15
+      end: 89
+    - source: "{u => format(\"progress\", { sent: u().sent })}"
+      style: secondary
+      start: 37
+      end: 82
+    - source: u()
+      style: secondary
+      start: 70
+      end: 73

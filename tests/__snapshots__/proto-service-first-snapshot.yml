@@ -1,0 +1,51 @@
+id: proto-service-first
+snapshots:
+  "syntax = \"proto2\";\nimport \"google/protobuf/descriptor.proto\";\n\nextend google.protobuf.FieldOptions {\n  optional string unit_label = 50000;\n}\n\nservice ForecastService {\n  rpc GetForecast(Empty) returns (Empty);\n}\n":
+    labels:
+    - source: |-
+        service ForecastService {
+          rpc GetForecast(Empty) returns (Empty);
+        }
+      style: primary
+      start: 142
+      end: 211
+    - source: |-
+        extend google.protobuf.FieldOptions {
+          optional string unit_label = 50000;
+        }
+      style: secondary
+      start: 63
+      end: 140
+  "syntax = \"proto3\";\nenum Unit {\n  UNIT_UNSPECIFIED = 0;\n  UNIT_CELSIUS = 1;\n}\n\nservice ForecastService {\n  rpc GetForecast(Unit) returns (Unit);\n}\n":
+    labels:
+    - source: |-
+        service ForecastService {
+          rpc GetForecast(Unit) returns (Unit);
+        }
+      style: primary
+      start: 78
+      end: 145
+    - source: |-
+        enum Unit {
+          UNIT_UNSPECIFIED = 0;
+          UNIT_CELSIUS = 1;
+        }
+      style: secondary
+      start: 19
+      end: 76
+  "syntax = \"proto3\";\nmessage GetForecastRequest {\n  string city = 1;\n}\n\nservice ForecastService {\n  rpc GetForecast(GetForecastRequest) returns (GetForecastRequest);\n}\n":
+    labels:
+    - source: |-
+        service ForecastService {
+          rpc GetForecast(GetForecastRequest) returns (GetForecastRequest);
+        }
+      style: primary
+      start: 70
+      end: 165
+    - source: |-
+        message GetForecastRequest {
+          string city = 1;
+        }
+      style: secondary
+      start: 19
+      end: 68

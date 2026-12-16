@@ -1,0 +1,26 @@
+id: no-decorative-comments-tsx
+snapshots:
+  "// -- Gallery thumbnails\nconst Thumb = () => <img />;\n":
+    labels:
+    - source: // -- Gallery thumbnails
+      style: primary
+      start: 0
+      end: 24
+  "// -------- Toolbar --------\nconst Toolbar = () => <nav />;\n":
+    labels:
+    - source: // -------- Toolbar --------
+      style: primary
+      start: 0
+      end: 28
+  "// --------------------\nconst Rule = () => <hr />;\n":
+    labels:
+    - source: // --------------------
+      style: primary
+      start: 0
+      end: 23
+  "// ── Gallery thumbnails ───────────────────────────────────────────────\nconst Thumb = () => <img />;\n":
+    labels:
+    - source: // ── Gallery thumbnails ───────────────────────────────────────────────
+      style: primary
+      start: 0
+      end: 170

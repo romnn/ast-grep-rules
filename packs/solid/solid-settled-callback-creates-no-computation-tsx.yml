@@ -1,0 +1,79 @@
+id: solid-settled-callback-creates-no-computation-tsx
+language: Tsx
+severity: error
+message:
+  "Create computations and owners in the component body, not inside onSettled or
+  createTrackedEffect."
+note: >-
+  Solid 2 throws PRIMITIVE_IN_FORBIDDEN_SCOPE when an onSettled or createTrackedEffect callback
+  creates a memo, an effect, a projection, a root, a deferred or mapped value, or a signal or store
+  derived from a function. Create it in the component body. When it needs something onSettled
+  prepares, such as a DOM context, store that in a signal from onSettled and read the signal in the
+  computation.
+rule:
+  kind: call_expression
+  any:
+    - has:
+        field: function
+        regex: "^(createMemo|createEffect|createRenderEffect|createTrackedEffect|createProjection|createRoot|createDeferred|mapArray)$"
+    - all:
+        - has:
+            {
+              field: function,
+              regex: "^(createSignal|createStore|createOptimistic|createOptimisticStore)$",
+            }
+        - has:
+            field: arguments
+            has:
+              nthChild: { position: 1, ofRule: { not: { kind: comment } } }
+              any:
+                - kind: arrow_function
+                - kind: function_expression
+  inside:
+    # The nearest function or class around the call is the callback itself. A nested function or
+    # class may run later or under another owner, which syntax cannot tell, so it is left to
+    # Solid's runtime check.
+    stopBy:
+      any:
+        - kind: arrow_function
+        - kind: function_expression
+        - kind: function_declaration
+        - kind: generator_function
+        - kind: generator_function_declaration
+        - kind: method_definition
+        - kind: class_body
+    any:
+      - kind: arrow_function
+      - kind: function_expression
+    inside:
+      kind: arguments
+      inside:
+        kind: call_expression
+        any:
+          # A tracked effect forbids children wherever it runs.
+          - has: { field: function, regex: "^createTrackedEffect$" }
+          # onSettled forbids them when registered under an owner. Syntax proves that only for a
+          # call made directly in the body of a component or a hook, whose name starts with a
+          # capital letter or with "use". Elsewhere, such as in an event handler, it may run with
+          # none.
+          - all:
+              - has: { field: function, regex: "^onSettled$" }
+              - inside:
+                  stopBy:
+                    any:
+                      - kind: arrow_function
+                      - kind: function_expression
+                      - kind: function_declaration
+                      - kind: generator_function
+                      - kind: generator_function_declaration
+                      - kind: method_definition
+                  any:
+                    - kind: function_declaration
+                      has: { field: name, regex: "^([A-Z]|use[A-Z])" }
+                    - all:
+                        - any:
+                            - kind: arrow_function
+                            - kind: function_expression
+                        - inside:
+                            kind: variable_declarator
+                            has: { field: name, regex: "^([A-Z]|use[A-Z])" }

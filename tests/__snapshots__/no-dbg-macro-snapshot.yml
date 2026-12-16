@@ -1,0 +1,8 @@
+id: no-dbg-macro
+snapshots:
+  "fn resize(width: u32) {\n    dbg!(width);\n}\n":
+    labels:
+    - source: dbg!(width)
+      style: primary
+      start: 28
+      end: 39

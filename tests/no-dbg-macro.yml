@@ -1,0 +1,24 @@
+id: no-dbg-macro
+valid:
+  - |
+    fn resize(width: u32) {
+        tracing::trace!(width, "resizing the canvas");
+    }
+  # Test functions and test modules may keep it.
+  - |
+    #[test]
+    fn resize_doubles_width() {
+        dbg!(640);
+    }
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn sample_canvas() {
+            dbg!(480);
+        }
+    }
+invalid:
+  - |
+    fn resize(width: u32) {
+        dbg!(width);
+    }

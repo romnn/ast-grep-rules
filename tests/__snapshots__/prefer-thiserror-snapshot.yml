@@ -1,0 +1,73 @@
+id: prefer-thiserror
+snapshots:
+  "impl core::error::Error for NegativeRadius {}\n":
+    labels:
+    - source: impl core::error::Error for NegativeRadius {}
+      style: primary
+      start: 0
+      end: 45
+    - source: core::error::Error
+      style: secondary
+      start: 5
+      end: 23
+  "pub struct NegativeRadius;\n\nimpl std::error::Error for NegativeRadius {}\n":
+    labels:
+    - source: impl std::error::Error for NegativeRadius {}
+      style: primary
+      start: 28
+      end: 72
+    - source: std::error::Error
+      style: secondary
+      start: 33
+      end: 50
+  "use std::error::Error;\n\nimpl Error for CacheError {}\n":
+    labels:
+    - source: impl Error for CacheError {}
+      style: primary
+      start: 24
+      end: 52
+    - source: Error
+      style: secondary
+      start: 29
+      end: 34
+    - source: use std::error::Error;
+      style: secondary
+      start: 0
+      end: 22
+    - source: use std::error::Error;
+      style: secondary
+      start: 0
+      end: 22
+  "use std::error;\n\nimpl error::Error for CacheError {\n    fn source(&self) -> Option<&(dyn error::Error + 'static)> {\n        Some(&self.inner)\n    }\n}\n":
+    labels:
+    - source: |-
+        impl error::Error for CacheError {
+            fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+                Some(&self.inner)
+            }
+        }
+      style: primary
+      start: 17
+      end: 149
+    - source: error::Error
+      style: secondary
+      start: 22
+      end: 34
+  "use std::{error::Error, fmt};\n\nimpl Error for CacheError {}\n":
+    labels:
+    - source: impl Error for CacheError {}
+      style: primary
+      start: 31
+      end: 59
+    - source: Error
+      style: secondary
+      start: 36
+      end: 41
+    - source: use std::{error::Error, fmt};
+      style: secondary
+      start: 0
+      end: 29
+    - source: use std::{error::Error, fmt};
+      style: secondary
+      start: 0
+      end: 29

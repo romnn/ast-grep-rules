@@ -1,0 +1,30 @@
+id: rust-multiline-format-needs-formatdoc
+snapshots:
+  "fn invoice(customer: &str) {\n    let text = format!(\"billed to {customer}\nthank you\");\n}\n":
+    labels:
+    - source: |-
+        format!("billed to {customer}
+        thank you")
+      style: primary
+      start: 44
+      end: 85
+    - source: |-
+        billed to {customer}
+        thank you
+      style: secondary
+      start: 53
+      end: 83
+  "fn invoice(customer: &str) {\n    let text = std::format!(r#\"billed to {customer}\nthank you\"#);\n}\n":
+    labels:
+    - source: |-
+        std::format!(r#"billed to {customer}
+        thank you"#)
+      style: primary
+      start: 44
+      end: 93
+    - source: |-
+        billed to {customer}
+        thank you
+      style: secondary
+      start: 60
+      end: 90

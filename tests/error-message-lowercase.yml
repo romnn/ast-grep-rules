@@ -1,0 +1,167 @@
+id: error-message-lowercase
+valid:
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err("parse csv header failed")?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        // Acronyms, placeholders, digits, punctuation and a lone capital are not flagged.
+        open_csv().wrap_err("CSV header is empty")?;
+        open_csv().wrap_err("UTF8 decoding stopped")?;
+        open_csv().wrap_err("{column} is missing")?;
+        open_csv().wrap_err("3 rows were skipped")?;
+        open_csv().wrap_err("(empty) row found")?;
+        open_csv().wrap_err("A row is too long")?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err_with(|| format!("parse row {index} failed"))?;
+        open_csv().with_context(|| format!("TSV delimiter {delimiter} in {path}"))?;
+        open_csv().context("read csv file failed")?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        eyre::bail!("row {index} has too many columns");
+    }
+  - |
+    fn check_column(name: &str) -> eyre::Result<()> {
+        eyre::ensure!(name != "Total", "column total is reserved");
+        eyre::ensure!(name.ends_with("Id"), "column {name} is not a key");
+        Ok(())
+    }
+  - |
+    fn missing() -> eyre::Report {
+        eyre!("no column named {column}")
+    }
+  - |
+    fn check_unit(unit: &str) -> eyre::Result<()> {
+        // A capitalized placeholder value or condition operand is not the message.
+        eyre::ensure!(unit, "expected unit {}", "Meters");
+        eyre::ensure!(unit == "Meters", "unsupported unit {unit}");
+        eyre::ensure!(matches!(unit, "Meters" | "Feet"), "unsupported unit");
+        eyre::ensure!(known_unit(unit, "Meters"), "unsupported unit");
+        eyre::bail!("expected unit {}", "Feet");
+        Ok(())
+    }
+  - |
+    fn mismatch() -> eyre::Report {
+        eyre!("converted {} into {}", "Meters", "Feet")
+    }
+  - |
+    #[derive(thiserror::Error, Debug)]
+    enum CsvError {
+        #[error("row {line} has an unclosed quote")]
+        UnclosedQuote { line: usize },
+        #[error(transparent)]
+        Read(#[from] std::io::Error),
+        #[error("BOM found at byte {0}")]
+        ByteOrderMark(usize),
+    }
+  - |
+    fn bad_request() -> Status {
+        Status::invalid_argument("cart item quantity must be positive")
+    }
+  - |
+    fn greet() {
+        // These calls do not build errors, so a capital is fine.
+        tracing::debug!("Loading the shopping cart");
+        let heading = String::from("Order summary");
+        assert_eq!(label, "Checkout");
+        let total = sum_column("Price total");
+    }
+invalid:
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err("ParseCsvHeader failed")?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err("Could not parse header")?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().context("Could not parse header")?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err(format!("Could not parse row {index}"))?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err_with(|| format!("Could not parse row {index}"))?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().with_context(|| format!("Could not parse row {index}"))?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err_with(|| "Could not parse header")?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err(r#"Could not parse "price""#)?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv()
+            .await
+            .wrap_err("Could not parse header")?;
+        Ok(())
+    }
+  - |
+    fn first_row(row: Option<Row>) -> eyre::Result<Row> {
+        row.ok_or_eyre("Empty file has no rows")
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        eyre::bail!("Could not parse row {index}");
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        bail!("Delimiter was never set");
+    }
+  - |
+    fn check_column(present: bool) -> eyre::Result<()> {
+        eyre::ensure!(present, "Column is missing");
+        Ok(())
+    }
+  - |
+    fn missing() -> eyre::Report {
+        eyre!("Excel export is not supported")
+    }
+  - |
+    fn broken() -> anyhow::Error {
+        anyhow!("Quote never closed")
+    }
+  - |
+    fn check_unit(unit: &str) -> eyre::Result<()> {
+        eyre::ensure!(unit == "Meters", "Unit was unsupported {}", "Meters");
+        Ok(())
+    }
+  - |
+    #[derive(thiserror::Error, Debug)]
+    enum CsvError {
+        #[error("Row {line} has an unclosed quote")]
+        UnclosedQuote { line: usize },
+    }
+  - |
+    fn bad_request() -> Status {
+        Status::invalid_argument("Cart.quantity must be positive")
+    }
+  - |
+    fn unavailable() -> Status {
+        tonic::Status::unavailable(format!("Could not reach {host}"))
+    }

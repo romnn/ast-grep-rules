@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+name: release
+on:
+    push:
+        tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+    contents: read
+
+env:
+    MISE_GITHUB_TOKEN: ${{ github.token }}
+    MISE_AUTO_INSTALL: "0"
+    MISE_HTTP_RETRIES: "12"
+
+jobs:
+    # Every grammar must match its sources and load on its own platform before the archive ships.
+    ci:
+        uses: ./.github/workflows/ci.yaml
+
+    publish:
+        needs: ci
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        permissions:
+            contents: write
+            id-token: write
+            attestations: write
+        steps:
+            - uses: actions/checkout@v7
+            - uses: jdx/mise-action@v5
+              with:
+                  auto_update: true
+                  install: false
+                  cache: true
+                  env: false
+            - run: mise install task
+            - name: Build and install the release archive
+              run: task test:install
+            - uses: actions/attest-build-provenance@v4
+              with:
+                  subject-path: dist/ast-grep-rules.tar.gz
+            - name: Publish the release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: >-
+                  gh release create "$GITHUB_REF_NAME" dist/ast-grep-rules.tar.gz
+                  --verify-tag --generate-notes

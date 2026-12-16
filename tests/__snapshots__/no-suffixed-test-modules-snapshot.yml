@@ -1,0 +1,42 @@
+id: no-suffixed-test-modules
+snapshots:
+  "#[cfg(test)]\nmod checkout_tests {}\n":
+    labels:
+    - source: mod checkout_tests {}
+      style: primary
+      start: 13
+      end: 34
+    - source: checkout_tests
+      style: secondary
+      start: 17
+      end: 31
+  "#[cfg(test)]\nmod payment_integration_tests;\n":
+    labels:
+    - source: mod payment_integration_tests;
+      style: primary
+      start: 13
+      end: 43
+    - source: payment_integration_tests
+      style: secondary
+      start: 17
+      end: 42
+  "#[cfg(test)]\nmod tests {\n    mod checkout_test {}\n}\n":
+    labels:
+    - source: mod checkout_test {}
+      style: primary
+      start: 29
+      end: 49
+    - source: checkout_test
+      style: secondary
+      start: 33
+      end: 46
+  "pub mod load_test;\n":
+    labels:
+    - source: pub mod load_test;
+      style: primary
+      start: 0
+      end: 18
+    - source: load_test
+      style: secondary
+      start: 8
+      end: 17

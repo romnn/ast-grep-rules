@@ -1,0 +1,36 @@
+id: solid-cleanup-writes-no-state-tsx
+language: Tsx
+severity: error
+message: "Write reactive state from the cleanup an effect or onSettled returns, not from onCleanup."
+note: >-
+  Solid 2 throws REACTIVE_WRITE_IN_OWNED_SCOPE when an onCleanup callback calls a signal or store
+  setter or refresh: the cleanup belongs to its owner's scope, and an owned scope may not write.
+  Return the cleanup from the createEffect apply callback or the onSettled callback that set the
+  state up; Solid lets that cleanup write. The rule sees a setter or refresh that the callback calls
+  itself; a write reached through another function is left to Solid's runtime check.
+rule:
+  kind: call_expression
+  has: { field: function, kind: identifier, regex: "^(set[A-Z]\\w*|refresh)$" }
+  not:
+    has: { field: function, regex: "^set(Timeout|Interval|Immediate)$" }
+  inside:
+    # The nearest function around the call is the cleanup callback itself.
+    # A nested function may run later, outside the cleanup, which syntax cannot tell.
+    stopBy:
+      any:
+        - kind: arrow_function
+        - kind: function_expression
+        - kind: function_declaration
+        - kind: generator_function
+        - kind: generator_function_declaration
+        - kind: method_definition
+        - kind: class_body
+    all:
+      - any:
+          - kind: arrow_function
+          - kind: function_expression
+      - inside:
+          kind: arguments
+          inside:
+            kind: call_expression
+            has: { field: function, regex: "^onCleanup$" }

@@ -1,0 +1,116 @@
+id: rust-push-str-formatdoc-needs-writedoc
+snapshots:
+  "fn receipt() { page.push_str(&::indoc::formatdoc! {\"\n    total {amount}\n\"}); }\n":
+    labels:
+    - source: |-
+        page.push_str(&::indoc::formatdoc! {"
+            total {amount}
+        "})
+      style: primary
+      start: 15
+      end: 75
+    - source: push_str
+      style: secondary
+      start: 20
+      end: 28
+    - source: page.push_str
+      style: secondary
+      start: 15
+      end: 28
+    - source: |-
+        ::indoc::formatdoc! {"
+            total {amount}
+        "}
+      style: secondary
+      start: 30
+      end: 74
+    - source: |-
+        &::indoc::formatdoc! {"
+            total {amount}
+        "}
+      style: secondary
+      start: 29
+      end: 74
+    - source: |-
+        &::indoc::formatdoc! {"
+            total {amount}
+        "}
+      style: secondary
+      start: 29
+      end: 74
+  "fn receipt() { page.push_str(&indoc::formatdoc! {\"\n    total {amount}\n\"}); }\n":
+    labels:
+    - source: |-
+        page.push_str(&indoc::formatdoc! {"
+            total {amount}
+        "})
+      style: primary
+      start: 15
+      end: 73
+    - source: push_str
+      style: secondary
+      start: 20
+      end: 28
+    - source: page.push_str
+      style: secondary
+      start: 15
+      end: 28
+    - source: |-
+        indoc::formatdoc! {"
+            total {amount}
+        "}
+      style: secondary
+      start: 30
+      end: 72
+    - source: |-
+        &indoc::formatdoc! {"
+            total {amount}
+        "}
+      style: secondary
+      start: 29
+      end: 72
+    - source: |-
+        &indoc::formatdoc! {"
+            total {amount}
+        "}
+      style: secondary
+      start: 29
+      end: 72
+  "fn receipt() { self.body.push_str(&formatdoc!(\"\n    total {}\n\", amount)); }\n":
+    labels:
+    - source: |-
+        self.body.push_str(&formatdoc!("
+            total {}
+        ", amount))
+      style: primary
+      start: 15
+      end: 72
+    - source: push_str
+      style: secondary
+      start: 25
+      end: 33
+    - source: self.body.push_str
+      style: secondary
+      start: 15
+      end: 33
+    - source: |-
+        formatdoc!("
+            total {}
+        ", amount)
+      style: secondary
+      start: 35
+      end: 71
+    - source: |-
+        &formatdoc!("
+            total {}
+        ", amount)
+      style: secondary
+      start: 34
+      end: 71
+    - source: |-
+        &formatdoc!("
+            total {}
+        ", amount)
+      style: secondary
+      start: 34
+      end: 71

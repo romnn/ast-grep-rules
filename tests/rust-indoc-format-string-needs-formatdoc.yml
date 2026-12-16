@@ -1,0 +1,46 @@
+id: rust-indoc-format-string-needs-formatdoc
+valid:
+  - |
+    fn greet() { let text = indoc::formatdoc! {"
+        hello {name}
+    "}; }
+  - |
+    fn greet() { writedoc!(buf, "
+        hello {}
+    ", name).unwrap(); }
+  # indoc! as an argument rather than the template.
+  - |
+    fn greet() { let text = format!("{}", indoc::indoc! {"
+        hello
+    "}); }
+  # println! and writeln! have no indoc counterpart.
+  - |
+    fn greet() { println!(indoc::indoc! {"
+        hello {}
+    "}, name); }
+  - |
+    fn greet() { writeln!(buf, indoc! {"
+        hello {}
+    "}, name).unwrap(); }
+  # format_args! needs fmt::Arguments, which formatdoc! does not produce.
+  - |
+    fn greet() { log_line(&mut sink, format_args!(indoc::indoc! {"
+        hello {}
+    "}, name)); }
+invalid:
+  - |
+    fn greet() { let text = format!(indoc! {"
+        hello {name}
+    "}); }
+  - |
+    fn greet() { let text = std::format!(indoc::indoc! {"
+        hello {name}
+    "}); }
+  - |
+    fn greet() { write!(&mut buf, indoc::indoc! {"
+        hello {}
+    "}, name).unwrap(); }
+  - |
+    fn greet() { eprint!(indoc! {"
+        hello {name}
+    "}); }

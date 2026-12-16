@@ -1,0 +1,84 @@
+id: no-eyre-bail-assertion-in-test-files
+snapshots:
+  "fn columns(width: usize) -> eyre::Result<()> {\n    if width == 4 {\n        Ok(())\n    } else if width == 0 {\n        eyre::bail!(\"a row needs at least one column\");\n    } else {\n        Ok(())\n    }\n}\n":
+    labels:
+    - source: eyre::bail!("a row needs at least one column")
+      style: primary
+      start: 117
+      end: 163
+    - source: |-
+        if width == 0 {
+                eyre::bail!("a row needs at least one column");
+            } else {
+                Ok(())
+            }
+      style: secondary
+      start: 93
+      end: 198
+    - source: |-
+        {
+                eyre::bail!("a row needs at least one column");
+            }
+      style: secondary
+      start: 107
+      end: 170
+    - source: eyre::bail!("a row needs at least one column");
+      style: secondary
+      start: 117
+      end: 164
+    - source: eyre::bail
+      style: secondary
+      start: 117
+      end: 127
+  "fn row_count(rows: usize) -> eyre::Result<()> {\n    if rows != 3 {\n        eyre::bail!(\"the file should hold three rows\")\n    }\n    Ok(())\n}\n":
+    labels:
+    - source: eyre::bail!("the file should hold three rows")
+      style: primary
+      start: 75
+      end: 121
+    - source: |-
+        if rows != 3 {
+                eyre::bail!("the file should hold three rows")
+            }
+      style: secondary
+      start: 52
+      end: 127
+    - source: |-
+        {
+                eyre::bail!("the file should hold three rows")
+            }
+      style: secondary
+      start: 65
+      end: 127
+    - source: eyre::bail
+      style: secondary
+      start: 75
+      end: 85
+  "fn row_count(rows: usize) -> eyre::Result<()> {\n    if rows != 3 {\n        eyre::bail!(\"the file should hold three rows\");\n    }\n    Ok(())\n}\n":
+    labels:
+    - source: eyre::bail!("the file should hold three rows")
+      style: primary
+      start: 75
+      end: 121
+    - source: |-
+        if rows != 3 {
+                eyre::bail!("the file should hold three rows");
+            }
+      style: secondary
+      start: 52
+      end: 128
+    - source: |-
+        {
+                eyre::bail!("the file should hold three rows");
+            }
+      style: secondary
+      start: 65
+      end: 128
+    - source: eyre::bail!("the file should hold three rows");
+      style: secondary
+      start: 75
+      end: 122
+    - source: eyre::bail
+      style: secondary
+      start: 75
+      end: 85

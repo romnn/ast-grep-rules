@@ -1,0 +1,117 @@
+version: "3"
+
+vars:
+    # Every platform ast-grep runs on, as `<the Rust target ast-grep names it by>:<zig target>:<library
+    # extension>`.
+    # Linux libraries link against glibc 2.17, and macOS ones target the oldest release ast-grep
+    # itself runs on, so a grammar loads wherever that platform's ast-grep does.
+    GRAMMAR_TARGETS: >-
+        x86_64-unknown-linux-gnu:x86_64-linux-gnu.2.17:so
+        aarch64-unknown-linux-gnu:aarch64-linux-gnu.2.17:so
+        x86_64-apple-darwin:x86_64-macos.10.12:dylib
+        aarch64-apple-darwin:aarch64-macos.11.0:dylib
+        x86_64-pc-windows-msvc:x86_64-windows-gnu:dll
+
+tasks:
+    test:
+        desc: "run every rule's test cases and snapshots"
+        cmds:
+            # The grammars are libraries this repository builds from its vendored sources.
+            - ast-grep test --custom-languages allow {{.CLI_ARGS}}
+            # No shared rule uses the Dockerfile grammar yet, so one inline rule checks that it loads.
+            # A shell pattern matches the output, because Windows has no grep.
+            - |
+                found=$(ast-grep scan --custom-languages allow --json=compact \
+                    --inline-rules '{id: loads, language: dockerfile, rule: {kind: from_instruction}}' \
+                    tests/fixtures/Dockerfile)
+                case "$found" in
+                *'"ruleId":"loads"'*) ;;
+                *) echo "the dockerfile grammar found no FROM instruction" >&2; exit 1 ;;
+                esac
+
+    test:update:
+        desc: "rewrite the snapshots after a deliberate change to a rule or its cases"
+        cmds:
+            - ast-grep test --update-all --custom-languages allow
+
+    test:install:
+        desc: "install every pack from the release archive into a scratch project"
+        deps: [dist]
+        cmds:
+            - rm -rf dist/archive dist/project && mkdir -p dist/archive dist/project
+            - tar -xzf dist/ast-grep-rules.tar.gz -C dist/archive
+            - MISE_PROJECT_ROOT=dist/project sh dist/archive/install $(cd packs && ls)
+            # The copy holds every pack unchanged, grammar licenses included, plus the repository's
+            # license and the README that marks it generated.
+            - |
+                set -e
+                for pack in $(cd packs && ls); do
+                    diff -r "packs/$pack" "dist/project/.ast-grep/shared/$pack"
+                done
+            - cmp LICENSE dist/project/.ast-grep/shared/LICENSE
+
+    # mise removes the single top-level directory of an archive, so the packs and the install
+    # script sit at the top themselves.
+    dist:
+        desc: "build the release archive that mise downloads"
+        cmds:
+            - rm -rf dist && mkdir dist
+            - cd packs && tar -czf ../dist/ast-grep-rules.tar.gz * -C .. install LICENSE
+
+    grammars:
+        desc: "cross-compile every grammar in grammars/ into its pack, for every target"
+        cmds:
+            # zig writes a Windows import library beside the DLL, so it builds into dist/ and only
+            # the libraries are copied. A fixed install name keeps the macOS output path out of the
+            # dylib, so the same sources always build the same bytes.
+            - |
+                set -e
+                for dir in grammars/*/; do
+                    lang=$(basename "$dir")
+                    out=packs/$lang/grammar
+                    rm -rf "$out" "dist/grammars/$lang"
+                    mkdir -p "$out" "dist/grammars/$lang"
+                    cp "$dir/LICENSE" "$out/LICENSE"
+                    for target in {{.GRAMMAR_TARGETS}}; do
+                        triple=${target%%:*}
+                        rest=${target#*:}
+                        zig_target=${rest%%:*}
+                        ext=${rest#*:}
+                        extra=""
+                        if [ "$ext" = dylib ]; then extra="-Wl,-install_name,@rpath/$lang.dylib"; fi
+                        zig cc -target "$zig_target" -shared -fPIC -O2 -s $extra -I "$dir/src" \
+                            "$dir"/src/*.c -o "dist/grammars/$lang/$triple.$ext"
+                        cp "dist/grammars/$lang/$triple.$ext" "$out/$triple.$ext"
+                    done
+                done
+
+    grammars:check:
+        desc: "check that the committed grammar libraries are what the vendored sources build"
+        cmds:
+            - task: grammars
+            - |
+                set -e
+                status=$(git status --porcelain --untracked-files=all -- ':(glob)packs/*/grammar/**')
+                if [ -n "$status" ]; then
+                    echo "$status"
+                    echo "the grammar libraries differ from a fresh build: run task grammars" >&2
+                    exit 1
+                fi
+
+    lint:actions:
+        desc: "lint the GitHub workflows"
+        cmds:
+            - actionlint
+
+    mise:upgrade:
+        desc: "upgrade mise-managed tools and refresh the lockfile"
+        env:
+            # A fresh release is invisible for up to an hour behind mise's remote-versions cache
+            # (fetch_remote_versions_cache = "1h"); upgrading is exactly when the listing must be live.
+            MISE_FETCH_REMOTE_VERSIONS_CACHE: "0s"
+            # mise resolves `latest` for GitHub tools through its hosted version index, which trails
+            # a fresh release even with that cache off.
+            MISE_USE_VERSIONS_HOST: "0"
+        cmds:
+            - mise upgrade {{.CLI_ARGS}}
+            - mise lock
