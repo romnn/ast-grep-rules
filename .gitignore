@@ -1,3 +1,4 @@
 /dist/
+/grammars/target/
 /.task/
 .DS_Store

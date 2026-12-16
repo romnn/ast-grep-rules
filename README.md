@@ -1,47 +1,44 @@
 <h1 align="center">ast-grep-rules</h1>
 
-<p align="center">Shared ast-grep rule packs, with prebuilt grammars.</p>
+<p align="center">ast-grep rule packs and prebuilt grammars.</p>
 
 <p align="center">
-    <a href="#packs">Packs</a> · <a href="#use-them-in-a-repository">Use them</a> ·
-    <a href="#upgrade">Upgrade</a> · <a href="#add-a-rule">Add a rule</a>
+    <a href="#packs">Packs</a> · <a href="#usage">Usage</a> ·
+    <a href="#grammars">Grammars</a> · <a href="#contributing">Contributing</a>
 </p>
 
 <p align="center">
     <a href="https://github.com/romnn/ast-grep-rules/actions/workflows/ci.yaml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/romnn/ast-grep-rules/ci.yaml?branch=main&label=ci" /></a>
 </p>
 
-[ast-grep](https://ast-grep.github.io) lint rules that many repositories share instead of copying.
-A repository installs them with [mise](https://mise.jdx.dev) and commits the packs it uses, so every
-checkout lints with exactly the version its `mise.lock` pins.
-
-Good for:
-
-- **Repositories that already use mise** for their tools.
-- **House rules** that should read the same in every repository: error messages, test layout,
-  `indoc!` and raw strings, eyre and googletest assertions, Solid 2 reactivity, proto layout.
-- **Protobuf and Dockerfile rules** without compiling a tree-sitter grammar in every repository.
-
-Not for:
-
-- **Grammars on other platforms:** they are built for Linux with glibc and macOS (11 on arm64,
-  10.12 on Intel), each on x64 and arm64, and Windows on x64, not for musl or Windows on arm64.
+Common [ast-grep](https://ast-grep.github.io) rules you can share across repositories. Add only the
+packs you need with [mise](https://mise.jdx.dev) or as a git submodule.
 
 ## Packs
 
-- **`rust`**: attributes and comments, error messages, test modules, eyre and googletest
+Each rule lives in `packs/<pack>/<id>.yml` and explains the fix in its `note`.
+
+- [`rust`](packs/rust): attributes and comments, error messages, test modules, eyre and googletest
   assertions, multi-line strings with `indoc!`, raw strings, `thiserror`, `parking_lot`,
   `cfg_select!` (Rust 1.95), `strum`, Diesel queries and credential headers.
-- **`typescript`**: decorative comment separators in `.ts` and `.tsx` files.
-- **`solid`**: Solid 2 owners, cleanups and `<Show>` children, and props spreads.
-- **`proto`**: one gRPC service per file, declared before its messages, with the protobuf grammar.
-- **`dockerfile`**: the Dockerfile grammar alone, for a repository's own Dockerfile rules.
+- [`typescript`](packs/typescript): decorative comment separators in `.ts` and `.tsx` files.
+- [`solid`](packs/solid): Solid 2 owners, cleanups and `<Show>` children, and props spreads.
+- [`proto`](packs/proto): one gRPC service per file, declared before its messages. Ships a prebuilt
+  protobuf tree-sitter grammar.
+- [`dockerfile`](packs/dockerfile): a prebuilt Dockerfile tree-sitter grammar only (no rules yet),
+  for your own Dockerfile rules.
 
-Every rule lives in [`packs/<pack>/<id>.yml`](packs) and explains its fix in its `note`.
+## Usage
 
-## Use them in a repository
+Pick either [mise](#with-mise) or a [git submodule](#as-a-git-submodule).
 
-1. Declare the tool in `mise.toml`, naming the packs the repository needs:
+### With mise
+
+The `postinstall` hook replaces `.ast-grep/shared` with the packs you list. Commit it with
+`mise.lock` so checkouts and editors read the locked rules without running anything; see
+[ADR 1](adr/0001-consumers-commit-the-packs-they-copy.md) for why it copies instead of symlinking.
+
+1. Add the tool to `mise.toml`, naming one or more packs (for example, `install rust solid`):
 
     ```toml
     [tools."github:romnn/ast-grep-rules"]
@@ -52,23 +49,23 @@ Every rule lives in [`packs/<pack>/<id>.yml`](packs) and explains its fix in its
     postinstall.run = 'sh "$MISE_TOOL_INSTALL_PATH/install" rust'
     ```
 
-2. Point `sgconfig.yaml` at the copy, and add `.ast-grep/rules` when the repository keeps rules of
-   its own:
+2. Point `sgconfig.yaml` at `.ast-grep/shared` (plus your own rules directory, if you have one):
 
     ```yaml
     ruleDirs:
       - .ast-grep/shared
     ```
 
-3. Install, then commit `mise.lock` and `.ast-grep/shared/` together:
+    The `proto` and `dockerfile` packs also need their grammar registered; see [Grammars](#grammars).
+
+3. Install the rules, scan, and commit `mise.lock` and `.ast-grep/shared/` together:
 
     ```bash
     mise install github:romnn/ast-grep-rules
     ast-grep scan
     ```
 
-4. In CI, install the locked release by name, which rewrites the copy, and fail when it differs
-   from the committed one:
+4. In CI, reinstall the locked release and fail if the committed copy differs:
 
     ```bash
     set -e
@@ -78,9 +75,55 @@ Every rule lives in [`packs/<pack>/<id>.yml`](packs) and explains its fix in its
     test -z "$status"
     ```
 
-The `proto` and `dockerfile` packs bring a compiled grammar for each platform. Register it in
-`sgconfig.yaml`, and pass `--custom-languages allow` to every `ast-grep scan` and `ast-grep test`,
-since ast-grep skips native grammars unless told to load them:
+**Upgrading:** run `mise upgrade`. It installs the newest release and rewrites `.ast-grep/shared`,
+so commit `mise.lock` and `.ast-grep/shared/` together; the diff shows which rules changed.
+
+### As a git submodule
+
+1. Add the submodule and check out a release tag (avoid `main`, which can hold unreleased rules):
+
+    ```bash
+    git submodule add https://github.com/romnn/ast-grep-rules .ast-grep/ast-grep-rules
+    git -C .ast-grep/ast-grep-rules checkout v0.1.0
+    ```
+
+2. List each pack you use in `sgconfig.yaml` (ast-grep ignores non-YAML files in a pack):
+
+    ```yaml
+    ruleDirs:
+      - .ast-grep/ast-grep-rules/packs/rust
+    ```
+
+    The `proto` and `dockerfile` packs also need their grammar registered; see [Grammars](#grammars).
+
+3. Commit the submodule and `sgconfig.yaml`, then run `ast-grep scan`.
+
+Submodules are not fetched automatically:
+
+- **Fresh clones:** use `git clone --recurse-submodules` or run `git submodule update --init`.
+  Without it, ast-grep stops with an error on the missing rule directory instead of silently
+  linting with no rules.
+- **GitHub Actions:** set `submodules: true` on `actions/checkout`.
+
+**Upgrading:** fetch tags, check out the new release tag, and commit the updated submodule:
+
+```bash
+git -C .ast-grep/ast-grep-rules fetch --tags
+git -C .ast-grep/ast-grep-rules checkout vX.Y.Z
+```
+
+## Grammars
+
+The `proto` and `dockerfile` packs ship a prebuilt tree-sitter grammar for every platform ast-grep
+publishes binaries for. Each pack stores its libraries in `<pack>/grammar/`, named after the Rust
+target ast-grep was built for:
+
+- **Linux:** x64 and arm64, glibc and musl (`<target>.so`).
+- **macOS:** x64 and arm64 (`<target>.dylib`).
+- **Windows:** x64, arm64 and x86 (`<target>.dll`).
+
+Register a grammar in `sgconfig.yaml`, keyed by Rust target. The paths below are for mise; with a
+git submodule, replace `.ast-grep/shared/` with `.ast-grep/ast-grep-rules/packs/`:
 
 ```yaml
 customLanguages:
@@ -88,64 +131,79 @@ customLanguages:
     libraryPath:
       x86_64-unknown-linux-gnu: .ast-grep/shared/proto/grammar/x86_64-unknown-linux-gnu.so
       aarch64-unknown-linux-gnu: .ast-grep/shared/proto/grammar/aarch64-unknown-linux-gnu.so
+      x86_64-unknown-linux-musl: .ast-grep/shared/proto/grammar/x86_64-unknown-linux-musl.so
+      aarch64-unknown-linux-musl: .ast-grep/shared/proto/grammar/aarch64-unknown-linux-musl.so
       x86_64-apple-darwin: .ast-grep/shared/proto/grammar/x86_64-apple-darwin.dylib
       aarch64-apple-darwin: .ast-grep/shared/proto/grammar/aarch64-apple-darwin.dylib
       x86_64-pc-windows-msvc: .ast-grep/shared/proto/grammar/x86_64-pc-windows-msvc.dll
+      aarch64-pc-windows-msvc: .ast-grep/shared/proto/grammar/aarch64-pc-windows-msvc.dll
+      i686-pc-windows-msvc: .ast-grep/shared/proto/grammar/i686-pc-windows-msvc.dll
     extensions: [proto]
     expandoChar: _
 ```
 
-The `dockerfile` entry has the same shape, with `extensions: [dockerfile]` and, because a
-Dockerfile usually has no extension, `languageGlobs: {dockerfile: [Dockerfile, "*.Dockerfile",
-"Dockerfile.*"]}` at the top level.
+For `dockerfile`, add the same block under `dockerfile:` with `dockerfile` paths and
+`extensions: [dockerfile]`, plus top-level `languageGlobs` because Dockerfiles usually have no
+extension:
 
-For plain `ast-grep scan` and the editor, trust the grammars once per checkout, in a terminal:
-
-```bash
-ast-grep scan --custom-languages trust
+```yaml
+languageGlobs:
+  dockerfile: [Dockerfile, "*.Dockerfile", "Dockerfile.*"]
 ```
 
-Until then a plain scan in a checkout that uses either pack fails, because its rules or globs name a
-language ast-grep has not loaded.
+ast-grep ignores native grammars unless told otherwise:
 
-A rule that does not fit one repository is switched off in its lint task with
-`ast-grep scan --off=<id>`; a single finding is suppressed with an `// ast-grep-ignore: <id>`
-comment.
+- **Lint tasks and CI:** pass `--custom-languages allow` to `ast-grep scan` and `ast-grep test`.
+- **Plain scans and editors:** trust the checkout once in an interactive terminal (until then, a
+  plain `ast-grep scan` fails because a rule or glob names a language ast-grep has not loaded):
 
-The copy is committed on purpose: a symlink into mise's install directory would keep pointing at the
-old version after a pull that changes `mise.lock`. [ADR 1](adr/0001-consumers-commit-the-packs-they-copy.md)
-has the full reasoning.
+  ```bash
+  ast-grep scan --custom-languages trust
+  ```
 
-## Upgrade
+## Disabling rules
 
-`mise upgrade` installs the newest release, and the hook rewrites `.ast-grep/shared` in the same
-step. Commit the changed `mise.lock` and `.ast-grep/shared/` together; the diff shows exactly which
-rules changed.
+- **One rule in a repository:** run `ast-grep scan --off=<id>` in your lint task.
+- **A single finding:** suppress it with an `// ast-grep-ignore: <id>` comment.
 
-## Add a rule
+## Contributing
 
-1. Write the rule as `packs/<pack>/<id>.yml`, with a `note` that says how to fix a finding.
-2. Write its cases as `tests/<id>.yml`, with `valid` and `invalid` examples.
-3. Record the snapshots and run every test:
+### Adding a rule
+
+1. Add the rule at `packs/<pack>/<id>.yml`, with a `note` explaining how to fix a finding.
+2. Add its test cases at `tests/<id>.yml`, with `valid` and `invalid` examples.
+3. Update snapshots and run the tests:
 
     ```bash
     task test:update
     task test
     ```
 
-## Grammars
+### Building grammars
 
-[`grammars/`](grammars) holds the vendored tree-sitter sources, each with its upstream license:
+[`grammars/Cargo.toml`](grammars/Cargo.toml) declares the two crates.io grammar crates pinned in
+[`grammars/Cargo.lock`](grammars/Cargo.lock). Nothing is compiled with cargo; the crate only pins the sources, and
+`grammars/<lang>/LICENSE` holds each grammar's license:
 
-- **proto:** [sdoerner/tree-sitter-proto](https://github.com/sdoerner/tree-sitter-proto) at
-  `35a6a3b`.
-- **dockerfile:** [camdencheek/tree-sitter-dockerfile](https://github.com/camdencheek/tree-sitter-dockerfile)
-  at `971acdd`.
+- [`proto`](grammars/proto/LICENSE): `tree-sitter-proto`
+  ([coder3101/tree-sitter-proto](https://github.com/coder3101/tree-sitter-proto)).
+- [`dockerfile`](grammars/dockerfile/LICENSE): `tree-sitter-dockerfile`
+  ([camdencheek/tree-sitter-dockerfile](https://github.com/camdencheek/tree-sitter-dockerfile)).
 
-`task grammars` cross-compiles them with zig into `packs/<lang>/grammar/`, and CI rebuilds them and
-fails unless the bytes match the committed libraries.
-[ADR 2](adr/0002-grammars-are-cross-compiled-and-committed.md) has the reasoning.
+Building and upgrading grammars needs cargo; mise provides tree-sitter and zig:
+
+- `task grammars`: vendors the locked crates, regenerates each `parser.c` from `grammar.js` with
+  the `mise.lock` tree-sitter CLI (bringing newer code generation to every grammar), and
+  cross-compiles it with the pinned zig into `packs/<lang>/grammar/` for all nine targets.
+- `task upgrade`: updates the grammar crates to the newest versions older than the 14-day cooldown
+  in [`cooldown.toml`](cooldown.toml) and rebuilds the grammars.
+- `task mise:upgrade`: upgrades mise tools and rebuilds the grammars, since a new tree-sitter
+  generates different parsers.
+
+CI rebuilds the grammars and fails unless the bytes match the committed libraries. It also runs the
+tests with ast-grep's own release build for each of the nine targets
+([ADR 3](adr/0003-grammars-are-built-from-pinned-crates.md)).
 
 ## License
 
-MIT; each grammar keeps its upstream MIT license in `packs/<lang>/grammar/LICENSE`.
+[MIT](LICENSE). Each grammar keeps its upstream MIT license in `packs/<lang>/grammar/LICENSE`.

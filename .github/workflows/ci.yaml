@@ -20,19 +20,29 @@ env:
     MISE_HTTP_RETRIES: "12"
 
 jobs:
-    # One runner per grammar library, each loading the one cross-compiled for its platform.
+    # One job per grammar library: each runs ast-grep's own release build for that target, which
+    # loads the library cross-compiled for it.
     test:
+        name: test (${{ matrix.target }})
+        needs: grammars
         strategy:
             fail-fast: false
             matrix:
-                os:
-                    - ubuntu-24.04 # x86_64-unknown-linux-gnu
-                    - ubuntu-24.04-arm # aarch64-unknown-linux-gnu
-                    - macos-15-intel # x86_64-apple-darwin
-                    - macos-latest # aarch64-apple-darwin
-                    - windows-latest # x86_64-pc-windows-msvc
+                include:
+                    - { target: x86_64-unknown-linux-gnu, os: ubuntu-24.04 }
+                    - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+                    - { target: x86_64-unknown-linux-musl, os: ubuntu-24.04, alpine: true }
+                    - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, alpine: true }
+                    - { target: x86_64-apple-darwin, os: macos-15-intel }
+                    - { target: aarch64-apple-darwin, os: macos-latest }
+                    - { target: x86_64-pc-windows-msvc, os: windows-latest }
+                    - { target: aarch64-pc-windows-msvc, os: windows-11-arm }
+                    - { target: i686-pc-windows-msvc, os: windows-latest }
         runs-on: ${{ matrix.os }}
         timeout-minutes: 15
+        defaults:
+            run:
+                shell: bash
         steps:
             - uses: actions/checkout@v7
             - uses: jdx/mise-action@v5
@@ -41,11 +51,16 @@ jobs:
                   install: false
                   cache: true
                   env: false
-            - run: mise install task ast-grep
+            - run: mise install task
+            - run: task ast-grep:download TARGET=${{ matrix.target }}
             - name: Test the rules
-              run: task test
+              if: ${{ !matrix.alpine }}
+              run: task test AST_GREP=dist/ast-grep/ast-grep
+            - name: Test the rules in Alpine
+              if: ${{ matrix.alpine }}
+              run: task test:alpine
             - name: Install the packs from the release archive
-              if: runner.os == 'Linux'
+              if: matrix.target == 'x86_64-unknown-linux-gnu'
               run: task test:install
 
     grammars:
@@ -59,6 +74,9 @@ jobs:
                   install: false
                   cache: true
                   env: false
-            - run: mise install task zig
+            - run: mise install task zig tree-sitter github:romnn/cooldown
+            # The grammar crates are code this job and every test job run, so they must clear the
+            # cooldown first.
+            - run: task cooldown:check
             - name: Rebuild the grammars and compare them with the committed libraries
               run: task grammars:check

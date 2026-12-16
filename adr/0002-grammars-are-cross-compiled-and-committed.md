@@ -1,6 +1,6 @@
 # 2. Grammars are cross-compiled with a pinned zig and committed, and CI proves they match
 
-**Status:** accepted · **Date:** 2026-12-16
+**Status:** superseded by [ADR 3](0003-grammars-are-built-from-pinned-crates.md) · **Date:** 2026-12-16
 
 ## Context
 

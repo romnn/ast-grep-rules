@@ -1,2 +1,5 @@
 # Snapshots compare test sources byte for byte, so checkouts keep LF line endings everywhere.
 * text=auto eol=lf
+
+# The crate exists only to pin the grammar crates, so its stub is not counted as Rust.
+grammars/lib.rs linguist-detectable=false

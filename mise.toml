@@ -4,9 +4,18 @@ ast-grep = "latest"
 actionlint = "latest"
 # Pinned exactly: CI rebuilds the grammars and fails unless the bytes match the committed ones.
 zig = "0.17.1"
+tree-sitter = "latest"
+"github:romnn/cooldown" = { version = "latest", minimum_release_age = "0" }
 "github:romnn/bumpversion" = { version = "latest", matching = "bumpversion", minimum_release_age = "0" }
 
 [settings]
 lockfile = true
 # CI tests the grammars on a runner of each platform.
-lockfile_platforms = ["linux-x64", "linux-arm64", "macos-x64", "macos-arm64", "windows-x64"]
+lockfile_platforms = [
+  "linux-x64",
+  "linux-arm64",
+  "macos-x64",
+  "macos-arm64",
+  "windows-x64",
+  "windows-arm64",
+]
