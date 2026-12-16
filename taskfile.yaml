@@ -1,33 +1,49 @@
 version: "3"
 
 vars:
-    # Every platform ast-grep runs on, as `<the Rust target ast-grep names it by>:<zig target>:<library
-    # extension>`.
-    # Linux libraries link against glibc 2.17, and macOS ones target the oldest release ast-grep
+    # Every platform ast-grep publishes a release build for, as `<the Rust target ast-grep names it
+    # by>:<zig target>:<library extension>`.
+    # glibc libraries link against glibc 2.17, and macOS ones target the oldest release ast-grep
     # itself runs on, so a grammar loads wherever that platform's ast-grep does.
     GRAMMAR_TARGETS: >-
         x86_64-unknown-linux-gnu:x86_64-linux-gnu.2.17:so
         aarch64-unknown-linux-gnu:aarch64-linux-gnu.2.17:so
+        x86_64-unknown-linux-musl:x86_64-linux-musl:so
+        aarch64-unknown-linux-musl:aarch64-linux-musl:so
         x86_64-apple-darwin:x86_64-macos.10.12:dylib
         aarch64-apple-darwin:aarch64-macos.11.0:dylib
         x86_64-pc-windows-msvc:x86_64-windows-gnu:dll
+        aarch64-pc-windows-msvc:aarch64-windows-gnu:dll
+        i686-pc-windows-msvc:x86-windows-gnu:dll
 
 tasks:
     test:
         desc: "run every rule's test cases and snapshots"
+        vars:
+            # CI passes the release build of ast-grep for the target it tests.
+            AST_GREP: '{{.AST_GREP | default "ast-grep"}}'
         cmds:
-            # The grammars are libraries this repository builds from its vendored sources.
-            - ast-grep test --custom-languages allow {{.CLI_ARGS}}
+            # The grammars are libraries this repository builds itself.
+            - "{{.AST_GREP | shellQuote}} test --custom-languages allow {{.CLI_ARGS}}"
             # No shared rule uses the Dockerfile grammar yet, so one inline rule checks that it loads.
             # A shell pattern matches the output, because Windows has no grep.
             - |
-                found=$(ast-grep scan --custom-languages allow --json=compact \
+                found=$({{.AST_GREP | shellQuote}} scan --custom-languages allow --json=compact \
                     --inline-rules '{id: loads, language: dockerfile, rule: {kind: from_instruction}}' \
                     tests/fixtures/Dockerfile)
                 case "$found" in
                 *'"ruleId":"loads"'*) ;;
                 *) echo "the dockerfile grammar found no FROM instruction" >&2; exit 1 ;;
                 esac
+
+    # ast-grep's musl build needs a musl system, and the static task binary runs in one as it is.
+    test:alpine:
+        desc: "run the tests in Alpine with the musl build of ast-grep in dist/ast-grep"
+        cmds:
+            - >-
+                docker run --rm --volume "$PWD:$PWD" --workdir "$PWD"
+                --volume "$(mise which task):/usr/local/bin/task:ro" alpine:3
+                sh -c 'apk add --no-cache libgcc >/dev/null && task test AST_GREP=dist/ast-grep/ast-grep'
 
     test:update:
         desc: "rewrite the snapshots after a deliberate change to a rule or its cases"
@@ -59,19 +75,31 @@ tasks:
             - cd packs && tar -czf ../dist/ast-grep-rules.tar.gz * -C .. install LICENSE
 
     grammars:
-        desc: "cross-compile every grammar in grammars/ into its pack, for every target"
+        desc: "build every grammar crate grammars/Cargo.lock pins into its pack, for every target"
         cmds:
+            # Each grammar's parser is generated again from the crate's grammar.js, so a newer
+            # tree-sitter brings its code generation to every grammar; a crate's scanner.c is
+            # handwritten and compiled as it is.
+            # Every grammar is built into dist/ first and replaces the packs' libraries only once all
+            # builds succeed, so a failed build leaves the packs as they were, and a grammar that
+            # drops out leaves no stale library behind for the tests to load.
             # zig writes a Windows import library beside the DLL, so it builds into dist/ and only
             # the libraries are copied. A fixed install name keeps the macOS output path out of the
             # dylib, so the same sources always build the same bytes.
             - |
                 set -e
-                for dir in grammars/*/; do
-                    lang=$(basename "$dir")
-                    out=packs/$lang/grammar
-                    rm -rf "$out" "dist/grammars/$lang"
-                    mkdir -p "$out" "dist/grammars/$lang"
-                    cp "$dir/LICENSE" "$out/LICENSE"
+                rm -rf dist/grammars
+                cargo vendor --quiet --locked --versioned-dirs --manifest-path grammars/Cargo.toml \
+                    dist/grammars/crates >/dev/null
+                for license in grammars/*/LICENSE; do
+                    lang=$(basename "$(dirname "$license")")
+                    crate=$(echo dist/grammars/crates/tree-sitter-"$lang"-[0-9]*)
+                    src=dist/grammars/$lang/src
+                    tree-sitter generate --js-runtime native -o "$src" "$crate/grammar.js"
+                    if [ -f "$crate/src/scanner.c" ]; then cp "$crate/src/scanner.c" "$src/"; fi
+                    out=dist/grammars/$lang/grammar
+                    mkdir -p "$out"
+                    cp "$license" "$out/LICENSE"
                     for target in {{.GRAMMAR_TARGETS}}; do
                         triple=${target%%:*}
                         rest=${target#*:}
@@ -79,10 +107,14 @@ tasks:
                         ext=${rest#*:}
                         extra=""
                         if [ "$ext" = dylib ]; then extra="-Wl,-install_name,@rpath/$lang.dylib"; fi
-                        zig cc -target "$zig_target" -shared -fPIC -O2 -s $extra -I "$dir/src" \
-                            "$dir"/src/*.c -o "dist/grammars/$lang/$triple.$ext"
+                        zig cc -target "$zig_target" -shared -fPIC -O2 -s $extra -I "$src" \
+                            "$src"/*.c -o "dist/grammars/$lang/$triple.$ext"
                         cp "dist/grammars/$lang/$triple.$ext" "$out/$triple.$ext"
                     done
+                done
+                rm -rf packs/*/grammar
+                for out in dist/grammars/*/grammar; do
+                    cp -R "$out" "packs/$(basename "$(dirname "$out")")/grammar"
                 done
 
     grammars:check:
@@ -97,6 +129,35 @@ tasks:
                     echo "the grammar libraries differ from a fresh build: run task grammars" >&2
                     exit 1
                 fi
+
+    # mise installs only the host's ast-grep, so CI downloads the build for each target it tests.
+    ast-grep:download:
+        desc: "download ast-grep's release build for TARGET, at the version mise.lock pins, into dist/ast-grep"
+        requires:
+            vars: [TARGET]
+        cmds:
+            - rm -rf dist/ast-grep && mkdir -p dist/ast-grep
+            - >-
+                curl -fsSL --retry 5 -o dist/ast-grep/ast-grep.zip
+                "https://github.com/ast-grep/ast-grep/releases/download/$(mise current ast-grep)/app-{{.TARGET}}.zip"
+            - cd dist/ast-grep && unzip -q ast-grep.zip
+
+    cooldown:check:
+        desc: "fail if any resolved dependency is younger than the cooldown"
+        cmds:
+            - "cooldown check --sync {{.CLI_ARGS}}"
+
+    outdated:
+        desc: "list outdated deps (incl. new majors): adoptable now vs still in cooldown"
+        cmds:
+            - "cooldown outdated --sync {{.CLI_ARGS}}"
+
+    # The grammar crates are the only dependencies, so an upgrade rebuilds the grammars.
+    upgrade:
+        desc: "upgrade the grammar crates incl. new majors, within the cooldown, and rebuild the grammars"
+        cmds:
+            - cooldown upgrade --major --sync
+            - task: grammars
 
     lint:actions:
         desc: "lint the GitHub workflows"
@@ -115,3 +176,5 @@ tasks:
         cmds:
             - mise upgrade {{.CLI_ARGS}}
             - mise lock
+            # A new tree-sitter generates different parsers.
+            - task: grammars

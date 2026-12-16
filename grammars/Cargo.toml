@@ -1,0 +1,16 @@
+# The tree-sitter grammars the proto and dockerfile packs ship, one directory per grammar holding
+# its license. Cargo.lock pins them, so cooldown gates and upgrades them like any dependency.
+# Nothing here is built with cargo: `task grammars` regenerates each parser from the crate's
+# grammar.js and cross-compiles it.
+[package]
+name = "grammars"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+tree-sitter-dockerfile = "0.2.0"
+tree-sitter-proto = "0.6.1"

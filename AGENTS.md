@@ -1,17 +1,17 @@
 # ast-grep-rules
 
-Shared ast-grep rule packs. Repositories install a release with mise and commit the packs they
-name. Read [`adr/`](adr) before changing how a release is built or installed, or how the grammars
+Shared ast-grep rule packs. Repositories install a release with mise, which copies the packs they
+name, or add this repository as a git submodule. Read [`adr/`](adr) before changing how a release is built or installed, or how the grammars
 are built, and write a superseding ADR when a change alters a recorded decision.
 
 ## Layout
 
 - `packs/<pack>/<id>.yml`: one rule per file, named by its `id`. A pack is a top-level directory
   of `packs/`; the `install` script accepts any of them.
-- `grammars/<lang>/`: vendored tree-sitter sources with their upstream license, and
-  `packs/<lang>/grammar/` the libraries `task grammars` builds from them. Never edit either by
-  hand: refresh a grammar's `src/` and `LICENSE` from its upstream commit, update that commit in
-  the README, and run `task grammars`.
+- `grammars/Cargo.toml`: the tree-sitter grammar crates, pinned in `grammars/Cargo.lock`, and
+  `grammars/<lang>/LICENSE` each grammar's license. `packs/<lang>/grammar/` holds the libraries
+  `task grammars` builds from them; never edit those by hand. `task upgrade` moves the crates
+  within the cooldown and rebuilds the libraries.
 - `tests/<id>.yml`: the rule's `valid` and `invalid` cases, and `tests/__snapshots__/` their
   recorded findings.
 - `install`: the script a consumer's mise `postinstall` hook runs from the release archive.
@@ -24,8 +24,10 @@ are built, and write a superseding ADR when a change alters a recorded decision.
 | `task test:update`    | rewrite the snapshots after a deliberate change                     |
 | `task test:install`   | build the archive and install every pack into a scratch project     |
 | `task dist`           | build `dist/ast-grep-rules.tar.gz`, the release asset               |
-| `task grammars`       | cross-compile every grammar into its pack, for every target         |
+| `task grammars`       | build every grammar crate into its pack, for every target           |
 | `task grammars:check` | rebuild the grammars and fail unless they match the committed bytes |
+| `task upgrade`        | upgrade the grammar crates within the cooldown and rebuild them     |
+| `task cooldown:check` | fail if a locked crate is younger than the cooldown                 |
 
 ## Rules
 
