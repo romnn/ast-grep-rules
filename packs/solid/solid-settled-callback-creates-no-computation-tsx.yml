@@ -53,9 +53,9 @@ rule:
           # A tracked effect forbids children wherever it runs.
           - has: { field: function, regex: "^createTrackedEffect$" }
           # onSettled forbids them when registered under an owner. Syntax proves that only for a
-          # call made directly in the body of a component or a hook, whose name starts with a
-          # capital letter or with "use". Elsewhere, such as in an event handler, it may run with
-          # none.
+          # call made directly in the body of a component, a hook or a custom primitive, whose name
+          # starts with a capital letter, "use" or "create". Elsewhere, such as in an event handler,
+          # it may run with none.
           - all:
               - has: { field: function, regex: "^onSettled$" }
               - inside:
@@ -69,11 +69,11 @@ rule:
                       - kind: method_definition
                   any:
                     - kind: function_declaration
-                      has: { field: name, regex: "^([A-Z]|use[A-Z])" }
+                      has: { field: name, regex: "^([A-Z]|(use|create)[A-Z])" }
                     - all:
                         - any:
                             - kind: arrow_function
                             - kind: function_expression
                         - inside:
                             kind: variable_declarator
-                            has: { field: name, regex: "^([A-Z]|use[A-Z])" }
+                            has: { field: name, regex: "^([A-Z]|(use|create)[A-Z])" }

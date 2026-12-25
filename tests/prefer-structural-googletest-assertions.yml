@@ -13,3 +13,13 @@ invalid:
     fn polygon(sides: Vec<f64>) {
         assert_that!(sides.iter().all(|side| *side < 10.0), is_true());
     }
+  # rustfmt breaks a long chain.
+  - |
+    fn polygon(shape: &Shape) {
+        assert_that!(
+            shape.sides
+                .iter()
+                .any(|side| side.length == 2.5 && side.width == 1.0 && side.visible),
+            eq(true)
+        );
+    }

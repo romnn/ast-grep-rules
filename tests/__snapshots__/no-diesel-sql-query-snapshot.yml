@@ -12,3 +12,39 @@ snapshots:
       style: primary
       start: 32
       end: 78
+  "use diesel::sql_query;\nfn products(connection: &mut PgConnection) -> QueryResult<Vec<Product>> {\n    sql_query(\"SELECT name FROM products\").load(connection)\n}\n":
+    labels:
+    - source: sql_query("SELECT name FROM products")
+      style: primary
+      start: 101
+      end: 139
+    - source: use diesel::sql_query;
+      style: secondary
+      start: 0
+      end: 22
+    - source: |
+        use diesel::sql_query;
+        fn products(connection: &mut PgConnection) -> QueryResult<Vec<Product>> {
+            sql_query("SELECT name FROM products").load(connection)
+        }
+      style: secondary
+      start: 0
+      end: 159
+  "use diesel::{prelude::*, sql_query};\nfn products() {\n    let query = sql_query(\"SELECT name FROM products\");\n}\n":
+    labels:
+    - source: sql_query("SELECT name FROM products")
+      style: primary
+      start: 69
+      end: 107
+    - source: use diesel::{prelude::*, sql_query};
+      style: secondary
+      start: 0
+      end: 36
+    - source: |
+        use diesel::{prelude::*, sql_query};
+        fn products() {
+            let query = sql_query("SELECT name FROM products");
+        }
+      style: secondary
+      start: 0
+      end: 111

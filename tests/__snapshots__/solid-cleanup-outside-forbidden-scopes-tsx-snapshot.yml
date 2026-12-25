@@ -231,6 +231,54 @@ snapshots:
       style: secondary
       start: 79
       end: 88
+  "export function createTooltip(target: () => HTMLElement) {\n  onSettled(() => {\n    onCleanup(() => hide(target()));\n  });\n}\n":
+    labels:
+    - source: onCleanup(() => hide(target()))
+      style: primary
+      start: 83
+      end: 114
+    - source: onSettled
+      style: secondary
+      start: 61
+      end: 70
+    - source: createTooltip
+      style: secondary
+      start: 16
+      end: 29
+    - source: |-
+        function createTooltip(target: () => HTMLElement) {
+          onSettled(() => {
+            onCleanup(() => hide(target()));
+          });
+        }
+      style: secondary
+      start: 7
+      end: 123
+    - source: |-
+        onSettled(() => {
+            onCleanup(() => hide(target()));
+          })
+      style: secondary
+      start: 61
+      end: 120
+    - source: |-
+        (() => {
+            onCleanup(() => hide(target()));
+          })
+      style: secondary
+      start: 70
+      end: 120
+    - source: |-
+        () => {
+            onCleanup(() => hide(target()));
+          }
+      style: secondary
+      start: 71
+      end: 119
+    - source: onCleanup
+      style: secondary
+      start: 83
+      end: 92
   "function ThemeToggle() {\n  onSettled(() => {\n    media.addEventListener(\"change\", onSchemeChange);\n    onCleanup(() => media.removeEventListener(\"change\", onSchemeChange));\n  });\n}\n":
     labels:
     - source: onCleanup(() => media.removeEventListener("change", onSchemeChange))

@@ -31,18 +31,24 @@ utils:
           regex: "(?:^|::)Status::[a-z_]+$"
         - kind: field_expression
           regex: '\.\s*(?:wrap_err_with|with_context)$'
-  # The argument of an error call, directly or as the body of its closure.
+  # The argument of an error call, directly or as what its closure returns.
   error-argument:
     inside:
       any:
         - kind: arguments
           inside:
             matches: error-call
-        - kind: closure_expression
+        - matches: error-closure
+        # Only the value at the end of a block is its direct child: `;` makes it a statement.
+        - kind: block
           inside:
-            kind: arguments
-            inside:
-              matches: error-call
+            matches: error-closure
+  error-closure:
+    kind: closure_expression
+    inside:
+      kind: arguments
+      inside:
+        matches: error-call
 rule:
   all:
     - any:
@@ -50,18 +56,8 @@ rule:
         - kind: raw_string_literal
     - regex: '^r?#*"[A-Z][a-z]'
     - any:
-        # `.wrap_err("..")`, `Status::internal("..")`
-        - inside:
-            kind: arguments
-            inside:
-              matches: error-call
-        # `.wrap_err_with(|| "..")`
-        - inside:
-            kind: closure_expression
-            inside:
-              kind: arguments
-              inside:
-                matches: error-call
+        # `.wrap_err("..")`, `Status::internal("..")`, `.wrap_err_with(|| "..")`
+        - matches: error-argument
         # `.wrap_err(format!(".."))`, `.wrap_err_with(|| format!(".."))`
         - follows:
             regex: '^\($'

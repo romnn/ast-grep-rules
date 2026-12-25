@@ -91,6 +91,63 @@ snapshots:
       style: secondary
       start: 20
       end: 101
+  "export const createTooltip = (target: () => HTMLElement) => {\n  onSettled(() => {\n    const label = createMemo(() => target().title);\n  });\n};\n":
+    labels:
+    - source: createMemo(() => target().title)
+      style: primary
+      start: 100
+      end: 132
+    - source: createMemo
+      style: secondary
+      start: 100
+      end: 110
+    - source: onSettled
+      style: secondary
+      start: 64
+      end: 73
+    - source: createTooltip
+      style: secondary
+      start: 13
+      end: 26
+    - source: |-
+        createTooltip = (target: () => HTMLElement) => {
+          onSettled(() => {
+            const label = createMemo(() => target().title);
+          });
+        }
+      style: secondary
+      start: 13
+      end: 141
+    - source: |-
+        (target: () => HTMLElement) => {
+          onSettled(() => {
+            const label = createMemo(() => target().title);
+          });
+        }
+      style: secondary
+      start: 29
+      end: 141
+    - source: |-
+        onSettled(() => {
+            const label = createMemo(() => target().title);
+          })
+      style: secondary
+      start: 64
+      end: 138
+    - source: |-
+        (() => {
+            const label = createMemo(() => target().title);
+          })
+      style: secondary
+      start: 73
+      end: 138
+    - source: |-
+        () => {
+            const label = createMemo(() => target().title);
+          }
+      style: secondary
+      start: 74
+      end: 137
   "export const useTitle = props => {\n  onSettled(() => createMemo(() => props.title));\n};\n":
     labels:
     - source: createMemo(() => props.title)

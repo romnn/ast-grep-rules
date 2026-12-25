@@ -9,4 +9,4 @@ note:
   show the collection."
 rule:
   pattern: assert_that!($$$ARGS)
-  regex: "(?s)^assert_that!\\(\\s*[^,]*\\.iter\\(\\)\\.(?:any|all)\\s*\\(.*\\)\\s*,\\s*(?:eq\\(\\s*(?:true|false)\\s*\\)|is_(?:true|false)\\(\\))\\s*(?:,.*)?\\)$"
+  regex: "(?s)^assert_that!\\(\\s*[^,]*\\.iter\\(\\)\\s*\\.(?:any|all)\\s*\\(.*\\)\\s*,\\s*(?:eq\\(\\s*(?:true|false)\\s*\\)|is_(?:true|false)\\(\\))\\s*(?:,.*)?\\)$"

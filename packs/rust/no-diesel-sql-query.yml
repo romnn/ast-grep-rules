@@ -12,3 +12,11 @@ rule:
   any:
     - pattern: diesel::sql_query($$$ARGS)
     - pattern: diesel::dsl::sql_query($$$ARGS)
+    - pattern: sql_query($$$ARGS)
+      inside:
+        stopBy: end
+        kind: source_file
+        has:
+          stopBy: end
+          kind: use_declaration
+          regex: '(?s)\bdiesel\b.*\bsql_query\b'

@@ -1,5 +1,17 @@
 id: prefer-structural-googletest-assertions
 snapshots:
+  "fn polygon(shape: &Shape) {\n    assert_that!(\n        shape.sides\n            .iter()\n            .any(|side| side.length == 2.5 && side.width == 1.0 && side.visible),\n        eq(true)\n    );\n}\n":
+    labels:
+    - source: |-
+        assert_that!(
+                shape.sides
+                    .iter()
+                    .any(|side| side.length == 2.5 && side.width == 1.0 && side.visible),
+                eq(true)
+            )
+      style: primary
+      start: 32
+      end: 190
   "fn polygon(sides: Vec<f64>) {\n    assert_that!(sides.iter().all(|side| *side < 10.0), is_true());\n}\n":
     labels:
     - source: assert_that!(sides.iter().all(|side| *side < 10.0), is_true())

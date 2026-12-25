@@ -4,6 +4,11 @@ valid:
     fn products() {
         let query = schema::products::table.select(schema::products::name);
     }
+  # A function of another origin.
+  - |
+    fn products(search: &Search) {
+        let query = sql_query("SELECT name FROM products");
+    }
 invalid:
   - |
     fn products() {
@@ -12,4 +17,14 @@ invalid:
   - |
     fn products() {
         let query = diesel::dsl::sql_query("SELECT name FROM products");
+    }
+  - |
+    use diesel::{prelude::*, sql_query};
+    fn products() {
+        let query = sql_query("SELECT name FROM products");
+    }
+  - |
+    use diesel::sql_query;
+    fn products(connection: &mut PgConnection) -> QueryResult<Vec<Product>> {
+        sql_query("SELECT name FROM products").load(connection)
     }

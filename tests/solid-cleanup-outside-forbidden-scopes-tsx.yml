@@ -90,3 +90,10 @@ invalid:
   # A custom element is native too.
   - |
     const chat = <chat-window ref={node => onCleanup(() => detach(node))} />;
+  # A custom primitive.
+  - |
+    export function createTooltip(target: () => HTMLElement) {
+      onSettled(() => {
+        onCleanup(() => hide(target()));
+      });
+    }
