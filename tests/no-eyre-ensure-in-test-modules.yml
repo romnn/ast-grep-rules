@@ -86,3 +86,12 @@ invalid:
             }
         }
     }
+  # The order inside `all(..)` has no meaning.
+  - |
+    #[cfg(all(feature = "toml", test))]
+    mod tests {
+        fn load_port(port: u16) -> eyre::Result<()> {
+            eyre::ensure!(port != 0, "no port");
+            Ok(())
+        }
+    }

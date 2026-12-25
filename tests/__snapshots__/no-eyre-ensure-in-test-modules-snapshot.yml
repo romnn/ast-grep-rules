@@ -1,5 +1,29 @@
 id: no-eyre-ensure-in-test-modules
 snapshots:
+  "#[cfg(all(feature = \"toml\", test))]\nmod tests {\n    fn load_port(port: u16) -> eyre::Result<()> {\n        eyre::ensure!(port != 0, \"no port\");\n        Ok(())\n    }\n}\n":
+    labels:
+    - source: eyre::ensure!(port != 0, "no port")
+      style: primary
+      start: 106
+      end: 141
+    - source: "#[cfg(all(feature = \"toml\", test))]"
+      style: secondary
+      start: 0
+      end: 35
+    - source: |-
+        mod tests {
+            fn load_port(port: u16) -> eyre::Result<()> {
+                eyre::ensure!(port != 0, "no port");
+                Ok(())
+            }
+        }
+      style: secondary
+      start: 36
+      end: 165
+    - source: eyre::ensure
+      style: secondary
+      start: 106
+      end: 118
   "#[cfg(all(test, feature = \"toml\"))]\nmod tests {\n    fn read_timeout(seconds: u32) -> eyre::Result<()> {\n        eyre::ensure!(seconds < 60, \"the timeout is too long\");\n        Ok(())\n    }\n}\n":
     labels:
     - source: eyre::ensure!(seconds < 60, "the timeout is too long")

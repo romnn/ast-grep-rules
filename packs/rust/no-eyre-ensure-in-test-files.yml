@@ -14,8 +14,8 @@ note: |
   `// ast-grep-ignore: no-eyre-ensure-in-test-files` on the line immediately above it, keeping
   the explanation above that directive.
   This rule selects test code by path.
-  Name a new test module beside its code `integration_tests.rs`, `tests.rs`, `test_support.rs`,
-  `*_tests.rs` or `*_fixtures.rs` so it is covered; `no-eyre-ensure-in-test-modules` catches the
+  Name a new test module beside its code `integration_tests.rs`, `tests.rs`, `test_support.rs` or
+  `*_fixtures.rs` so it is covered; `no-eyre-ensure-in-test-modules` catches the
   `#[cfg(test)] mod tests { .. }` form regardless of file name.
 files:
   # Test directories: `tests/` integration targets and `src/tests/`.

@@ -11,6 +11,13 @@
   lines share, the literal of an attribute such as `#[error("..")]`, and `concat!` with `env!`.
   The `no-eyre-*` rules skip everything in a `loop` or `while`, where a `bail!` or `ensure!` is
   mostly the timeout of polling, and an `if let` with a further condition.
+- **Breaking: all `rust` rules agree on what test code is.**
+  `no-plain-credential-header` and `no-dbg-macro` exempt the paths and the `#[cfg(all(test, ..))]`
+  modules that the `no-eyre-*` rules treat as tests, and no longer a function with a `test` anywhere
+  in an attribute, such as `#[cfg(feature = "testnet")]` or `#[cfg(any(test, feature = "testing"))]`.
+  All of them recognize `test` at any place in `#[cfg(all(..))]`.
+  Each `no-eyre-*-in-test-modules` rule skips the files its `-test-files` half covers, so nothing is
+  reported twice.
 
 ## v0.1.0
 

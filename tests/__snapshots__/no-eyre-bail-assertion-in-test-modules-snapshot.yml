@@ -1,5 +1,41 @@
 id: no-eyre-bail-assertion-in-test-modules
 snapshots:
+  "#[cfg(all(feature = \"toml\", test))]\nmod tests {\n    fn load_port(port: u16) -> eyre::Result<()> {\n        if port == 0 { eyre::bail!(\"no port\"); }\n        Ok(())\n    }\n}\n":
+    labels:
+    - source: eyre::bail!("no port")
+      style: primary
+      start: 121
+      end: 143
+    - source: if port == 0 { eyre::bail!("no port"); }
+      style: secondary
+      start: 106
+      end: 146
+    - source: "{ eyre::bail!(\"no port\"); }"
+      style: secondary
+      start: 119
+      end: 146
+    - source: eyre::bail!("no port");
+      style: secondary
+      start: 121
+      end: 144
+    - source: "#[cfg(all(feature = \"toml\", test))]"
+      style: secondary
+      start: 0
+      end: 35
+    - source: |-
+        mod tests {
+            fn load_port(port: u16) -> eyre::Result<()> {
+                if port == 0 { eyre::bail!("no port"); }
+                Ok(())
+            }
+        }
+      style: secondary
+      start: 36
+      end: 169
+    - source: eyre::bail
+      style: secondary
+      start: 121
+      end: 131
   "#[cfg(test)]\nmod tests {\n    fn cart_total(total: u64) -> eyre::Result<()> {\n        if total < 100 {\n            eyre::bail!(\"the total is below the minimum order\")\n        }\n        Ok(())\n    }\n}\n":
     labels:
     - source: eyre::bail!("the total is below the minimum order")
