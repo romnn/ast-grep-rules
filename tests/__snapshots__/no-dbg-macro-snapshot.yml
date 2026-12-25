@@ -1,5 +1,23 @@
 id: no-dbg-macro
 snapshots:
+  "#[cfg(all(unix, not(test)))]\nfn sample() {\n    dbg!(480);\n}\n":
+    labels:
+    - source: dbg!(480)
+      style: primary
+      start: 47
+      end: 56
+  "#[cfg(any(feature = \"samples\", test))]\nmod samples {\n    fn sample() {\n        dbg!(480);\n    }\n}\n":
+    labels:
+    - source: dbg!(480)
+      style: primary
+      start: 79
+      end: 88
+  "#[cfg(feature = \"testnet\")]\nfn sample() {\n    dbg!(480);\n}\n":
+    labels:
+    - source: dbg!(480)
+      style: primary
+      start: 46
+      end: 55
   "fn resize(width: u32) {\n    dbg!(width);\n}\n":
     labels:
     - source: dbg!(width)

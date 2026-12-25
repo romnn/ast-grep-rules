@@ -17,8 +17,49 @@ valid:
             dbg!(480);
         }
     }
+  - |
+    #[cfg(all(test, unix))]
+    mod tests {
+        fn sample() {
+            dbg!(480);
+        }
+    }
+  # The order inside `all(..)` has no meaning.
+  - |
+    #[cfg(all(any(unix, windows), test))]
+    fn sample() {
+        dbg!(480);
+    }
+  - |
+    #[tokio::test(flavor = "multi_thread")]
+    async fn sample() {
+        dbg!(480);
+    }
+  - |
+    #[rstest]
+    fn sample() {
+        dbg!(480);
+    }
 invalid:
   - |
     fn resize(width: u32) {
         dbg!(width);
+    }
+  # A feature, a lint or a normal build that has "test" in an attribute is no test.
+  - |
+    #[cfg(feature = "testnet")]
+    fn sample() {
+        dbg!(480);
+    }
+  - |
+    #[cfg(all(unix, not(test)))]
+    fn sample() {
+        dbg!(480);
+    }
+  - |
+    #[cfg(any(feature = "samples", test))]
+    mod samples {
+        fn sample() {
+            dbg!(480);
+        }
     }

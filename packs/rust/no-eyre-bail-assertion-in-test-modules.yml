@@ -16,11 +16,21 @@ note: |
   This is the `#[cfg(test)]` half of the rule, covering an inline test module in any file;
   `no-eyre-bail-assertion-in-test-files` covers the test directories and the test modules kept
   in their own files.
+# The files that `no-eyre-bail-assertion-in-test-files` covers.
 ignores:
   - "tests/**"
   - "**/tests/**"
+  - "**/tests.rs"
+  - "**/integration_tests.rs"
+  - "**/integration_tests/**"
+  - "**/test_support.rs"
+  - "**/test_support/**"
+  - "**/test_fixtures.rs"
+  - "**/*_tests.rs"
+  - "**/*_fixtures.rs"
+  - "**/*_test_env.rs"
 utils:
-  # `#[cfg(test)]` and `#[cfg(all(test, ..))]` are test-only. `#[cfg(any(.., test))]` is not:
+  # `#[cfg(test)]` and `#[cfg(all(.., test, ..))]` are test-only. `#[cfg(any(.., test))]` is not:
   # that module also compiles into a normal build, so it is left to the ordinary rules.
   cfg-test-module:
     all:
@@ -33,7 +43,7 @@ utils:
                 - kind: line_comment
                 - kind: block_comment
           kind: attribute_item
-          regex: '^#\[\s*cfg\s*\(\s*(?:test\s*\)|all\s*\(\s*test\b)'
+          regex: '^#\[\s*cfg\s*\(\s*(?:test\s*\)|all\s*\(\s*(?:(?:[^()]|\([^()]*\))*,\s*)?test\s*[,)])'
   # The block a plain `if` guards. An `if let` destructures rather than asserts, so it is left
   # alone, with further conditions too, and an `else` block sits under `else_clause` and never
   # matches here.
