@@ -6,6 +6,7 @@ note: |
   A failed `eyre::ensure!` returns an error carrying only its message, not the values it
   compared, so the test reports the message without showing what it actually saw. Use
   `assert_that!` with a structural matcher instead.
+  One in a `loop` or `while` is not reported: the timeout of a polling loop has no value to match.
   This applies to test code only. Library, service and CLI code may use `ensure!` freely, which
   is why `clippy.toml` carries no matching `disallowed-macros` entry: clippy can deny a macro
   globally or allow it in tests, but cannot deny it in tests alone.
@@ -35,3 +36,14 @@ rule:
   has:
     field: macro
     regex: "^(?:::)?(?:(?:color_eyre::)?eyre::)?ensure$"
+  # A loop that polls gives up here, and its caller has to clean up.
+  not:
+    inside:
+      stopBy:
+        any:
+          - kind: function_item
+          - kind: closure_expression
+          - kind: async_block
+      any:
+        - kind: loop_expression
+        - kind: while_expression

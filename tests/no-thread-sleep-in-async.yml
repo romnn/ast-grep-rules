@@ -8,6 +8,21 @@ valid:
     async fn poll_server() {
         tokio::time::sleep(Duration::from_millis(250)).await;
     }
+  # A closure or a nested function runs on its own terms, here on a blocking thread.
+  - |
+    async fn warm_cache() {
+        tokio::task::spawn_blocking(|| {
+            std::thread::sleep(Duration::from_millis(250));
+        })
+        .await;
+    }
+  - |
+    async fn warm_cache() {
+        fn settle() {
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        tokio::task::spawn_blocking(settle).await;
+    }
 invalid:
   - |
     async fn poll_server() {
@@ -16,4 +31,26 @@ invalid:
   - |
     async fn poll_server() {
         thread::sleep(Duration::from_millis(250));
+    }
+  # Any visibility and any other modifier.
+  - |
+    pub async fn poll_server() {
+        std::thread::sleep(Duration::from_millis(250));
+    }
+  - |
+    pub(crate) async unsafe fn poll_server() {
+        std::thread::sleep(Duration::from_millis(250));
+    }
+  # An async block or closure in a plain function.
+  - |
+    fn poll_server() {
+        tokio::spawn(async move {
+            std::thread::sleep(Duration::from_millis(250));
+        });
+    }
+  - |
+    fn poll_server() {
+        retry(async || {
+            std::thread::sleep(Duration::from_millis(250));
+        });
     }

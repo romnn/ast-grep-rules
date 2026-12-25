@@ -48,6 +48,18 @@ snapshots:
       style: primary
       start: 28
       end: 44
+  "fn render() { let text = \"  apples\\npears\\n\"; }\n":
+    labels:
+    - source: "\"  apples\\npears\\n\""
+      style: primary
+      start: 25
+      end: 44
+  "fn render() { let text = \"fruit:\\n  - apples\\n\"; }\n":
+    labels:
+    - source: "\"fruit:\\n  - apples\\n\""
+      style: primary
+      start: 25
+      end: 47
   "fn render() { let text = \"header\\nrow\\n\"; }\n":
     labels:
     - source: "\"header\\nrow\\n\""

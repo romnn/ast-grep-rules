@@ -6,6 +6,7 @@ note: |
   A failed `eyre::ensure!` returns an error carrying only its message, not the values it
   compared, so the test reports the message without showing what it actually saw. Use
   `assert_that!` with a structural matcher instead.
+  One in a `loop` or `while` is not reported: the timeout of a polling loop has no value to match.
   This is the `#[cfg(test)]` half of the rule, covering an inline test module in any file;
   `no-eyre-ensure-in-test-files` covers the test directories and test modules kept in their own
   files. The surrounding library, service and CLI code may use `ensure!` freely.
@@ -35,6 +36,17 @@ rule:
   has:
     field: macro
     regex: "^(?:::)?(?:(?:color_eyre::)?eyre::)?ensure$"
+  # A loop that polls gives up here, and its caller has to clean up.
+  not:
+    inside:
+      stopBy:
+        any:
+          - kind: function_item
+          - kind: closure_expression
+          - kind: async_block
+      any:
+        - kind: loop_expression
+        - kind: while_expression
   inside:
     stopBy: end
     matches: cfg-test-module

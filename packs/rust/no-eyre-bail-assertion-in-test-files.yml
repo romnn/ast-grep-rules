@@ -8,8 +8,8 @@ note: |
   structural matcher, which prints what the test actually saw.
   Only this shape is reported. `eyre::bail!` stays right for the forms that are not
   assertions — `let Err(err) = op() else { bail!(..) }`, an `Ok(_) => bail!(..)` arm for an
-  expected failure, an `if let` that destructures, and an `else` branch — and library, service
-  and CLI code may bail however it likes.
+  expected failure, an `if let` that destructures, an `else` branch, and the timeout of a `loop`
+  or `while` that polls — and library, service and CLI code may bail however it likes.
   Where a guard really cannot become a matcher, suppress at the call site with
   `// ast-grep-ignore: no-eyre-bail-assertion-in-test-files` on the line immediately above it,
   keeping the explanation above that directive.
@@ -29,20 +29,34 @@ files:
   - "**/*_test_env.rs"
 utils:
   # The block a plain `if` guards. An `if let` destructures rather than asserts, so it is left
-  # alone, and an `else` block sits under `else_clause` and never matches here.
+  # alone, with further conditions too, and an `else` block sits under `else_clause` and never
+  # matches here.
   plain-if-guard:
     kind: block
     inside:
       kind: if_expression
       not:
         has:
-          stopBy: neighbor
-          kind: let_condition
+          field: condition
+          any:
+            - kind: let_condition
+            - kind: let_chain
 rule:
   kind: macro_invocation
   has:
     field: macro
     regex: "^(?:::)?(?:(?:color_eyre::)?eyre::)?bail$"
+  # A loop that polls gives up here, and its caller has to clean up.
+  not:
+    inside:
+      stopBy:
+        any:
+          - kind: function_item
+          - kind: closure_expression
+          - kind: async_block
+      any:
+        - kind: loop_expression
+        - kind: while_expression
   inside:
     any:
       - matches: plain-if-guard

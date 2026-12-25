@@ -1,5 +1,23 @@
 id: rust-concat-lines-need-indoc
 snapshots:
+  "const LIST: &str = concat!(\"fruit:\\n\", \"  - apples\\n\");\n":
+    labels:
+    - source: concat!("fruit:\n", "  - apples\n")
+      style: primary
+      start: 19
+      end: 54
+    - source: "\"fruit:\\n\""
+      style: secondary
+      start: 27
+      end: 37
+    - source: "\"fruit:\\n\""
+      style: secondary
+      start: 27
+      end: 37
+    - source: ("fruit:\n", "  - apples\n")
+      style: secondary
+      start: 26
+      end: 54
   "fn header() { let rows = concat!(\"name\\n\", \"price\\n\"); }\n":
     labels:
     - source: concat!("name\n", "price\n")
@@ -10,3 +28,11 @@ snapshots:
       style: secondary
       start: 33
       end: 41
+    - source: "\"name\\n\""
+      style: secondary
+      start: 33
+      end: 41
+    - source: ("name\n", "price\n")
+      style: secondary
+      start: 32
+      end: 53

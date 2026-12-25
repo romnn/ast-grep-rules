@@ -34,6 +34,20 @@ valid:
             Ok(())
         }
     }
+  # The timeout of a loop that polls.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn wait_until_ready(ready_file: &Path, deadline: Instant) -> eyre::Result<()> {
+            loop {
+                if ready_file.exists() {
+                    return Ok(());
+                }
+                eyre::ensure!(Instant::now() < deadline, "the server never became ready");
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        }
+    }
 invalid:
   - |
     #[cfg(test)]

@@ -1,5 +1,33 @@
 id: no-eyre-bail-assertion-in-test-files
 snapshots:
+  "fn check_rows(rows: &[usize]) {\n    while running() {\n        fn check(row: usize) -> eyre::Result<()> {\n            if row != 3 {\n                eyre::bail!(\"the row should hold three cells\");\n            }\n            Ok(())\n        }\n    }\n}\n":
+    labels:
+    - source: eyre::bail!("the row should hold three cells")
+      style: primary
+      start: 147
+      end: 193
+    - source: |-
+        if row != 3 {
+                        eyre::bail!("the row should hold three cells");
+                    }
+      style: secondary
+      start: 117
+      end: 208
+    - source: |-
+        {
+                        eyre::bail!("the row should hold three cells");
+                    }
+      style: secondary
+      start: 129
+      end: 208
+    - source: eyre::bail!("the row should hold three cells");
+      style: secondary
+      start: 147
+      end: 194
+    - source: eyre::bail
+      style: secondary
+      start: 147
+      end: 157
   "fn columns(width: usize) -> eyre::Result<()> {\n    if width == 4 {\n        Ok(())\n    } else if width == 0 {\n        eyre::bail!(\"a row needs at least one column\");\n    } else {\n        Ok(())\n    }\n}\n":
     labels:
     - source: eyre::bail!("a row needs at least one column")

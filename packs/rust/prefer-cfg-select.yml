@@ -9,12 +9,32 @@ note:
   `_` the fallback. A function that differs per build stays one function with the build-specific
   part selected inside its body; items such as a type alias are selected together; platform code
   moves into per-target files chosen by one `cfg_select!`."
+utils:
+  # What may stand between an attribute and the item it belongs to.
+  attribute-or-comment:
+    any:
+      - kind: attribute_item
+      - kind: line_comment
+      - kind: block_comment
 rule:
   pattern: "#[cfg(not($$$PREDICATE))]"
+  # `cfg_select!` can stand only where a macro can: not around fields, variants or parameters.
+  inside:
+    any:
+      - kind: source_file
+      - kind: declaration_list
+      - kind: block
+  # The other gate belongs to the item right before or right after this one.
   any:
     - follows:
-        stopBy: end
-        pattern: "#[cfg($$$PREDICATE)]"
+        stopBy: { not: { matches: attribute-or-comment } }
+        not: { matches: attribute-or-comment }
+        follows:
+          stopBy: { not: { matches: attribute-or-comment } }
+          pattern: "#[cfg($$$PREDICATE)]"
     - precedes:
-        stopBy: end
-        pattern: "#[cfg($$$PREDICATE)]"
+        stopBy: { not: { matches: attribute-or-comment } }
+        not: { matches: attribute-or-comment }
+        precedes:
+          stopBy: { not: { matches: attribute-or-comment } }
+          pattern: "#[cfg($$$PREDICATE)]"

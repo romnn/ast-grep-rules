@@ -30,6 +30,19 @@ valid:
   # Significant whitespace before the break.
   - |
     fn render() { let line = "two spaces  \nthen more"; }
+  # \r\n line ends.
+  - |
+    const REQUEST: &str = "GET / HTTP/1.1\r\nHost: shop.example\r\n\r\n";
+  # Indentation that every line shares.
+  - |
+    const LIST: &str = "  - apples\n  - pears\n";
+  # An attribute that takes only a literal.
+  - |
+    #[derive(Debug, thiserror::Error)]
+    enum RunError {
+        #[error("{command} failed\nstderr: {stderr}")]
+        Failed { command: String, stderr: String },
+    }
   # Line breaks in the source
   - |
     fn banner() {
@@ -72,6 +85,11 @@ invalid:
     fn render() { html.push_str("</li>\n</ul>\n"); }
   - |
     fn render() { let text = "top\n\nbottom"; }
+  # Only some lines are indented.
+  - |
+    fn render() { let text = "fruit:\n  - apples\n"; }
+  - |
+    fn render() { let text = "  apples\npears\n"; }
   - |
     #[doc = "summary line\ndetail line"]
     pub struct Report;
