@@ -6,15 +6,15 @@ valid:
     #[expect(clippy::indexing_slicing, reason = "indices stay below the board size")]
     fn squares() {}
   - |
-    // ast-grep-ignore: no-explicit-drop
-    drop(entries);
+    // ast-grep-ignore: no-dbg-macro
+    dbg!(entries);
 invalid:
   - |
     // ast-grep-ignore: panic-expectation-on-the-panicking-line
     #[expect(clippy::indexing_slicing, reason = "indices stay below the board size")]
     fn squares() {}
   - |
-    // ast-grep-ignore: no-explicit-drop
+    // ast-grep-ignore: no-dbg-macro
     // ast-grep-ignore: panic-expectation-on-the-panicking-line
     #[expect(clippy::unwrap_used, reason = "y")]
     fn abort() {}

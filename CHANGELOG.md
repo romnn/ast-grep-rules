@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`no-explicit-drop` is gone.**
+  Whether a `drop` is an operation, such as closing a channel or releasing a lock, or a scope in
+  disguise depends on the value, which syntax does not show.
+  Delete its `ast-grep-ignore` comments, and others that this release makes unnecessary: `ast-grep scan`
+  hints at unused ones and fails on them with `--error`.
 - **Breaking: several `rust` rules report only what their advice fits.**
   `no-thread-sleep-in-async` now sees `pub async fn` and async closures, and leaves a sleep in a
   plain closure such as one for `spawn_blocking` alone.
