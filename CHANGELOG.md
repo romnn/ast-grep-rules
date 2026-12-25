@@ -18,6 +18,12 @@
   All of them recognize `test` at any place in `#[cfg(all(..))]`.
   Each `no-eyre-*-in-test-modules` rule skips the files its `-test-files` half covers, so nothing is
   reported twice.
+- **Breaking: more rules see the form that rustfmt or an import gives the code they describe.**
+  `error-message-lowercase` reads the block of a `wrap_err_with(|| { .. })` closure,
+  `prefer-structural-googletest-assertions` a chain broken over several lines,
+  `no-diesel-sql-query` an imported `sql_query`, and `no-plain-credential-header` a borrowed string.
+- **Breaking: the `solid` rules about `onSettled` cover custom primitives named `createX`,** like
+  components and `useX` hooks.
 
 ## v0.1.0
 

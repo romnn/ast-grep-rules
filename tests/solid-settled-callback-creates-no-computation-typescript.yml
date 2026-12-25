@@ -95,3 +95,10 @@ invalid:
     export const useTitle = props => {
       onSettled(() => createMemo(() => props.title));
     };
+  # A custom primitive.
+  - |
+    export const createTooltip = (target: () => HTMLElement) => {
+      onSettled(() => {
+        const label = createMemo(() => target().title);
+      });
+    };

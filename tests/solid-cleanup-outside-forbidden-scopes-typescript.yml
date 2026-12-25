@@ -25,3 +25,10 @@ invalid:
       const timer = setInterval(saveDraft, 5000);
       onCleanup(() => clearInterval(timer));
     });
+  # A custom primitive.
+  - |
+    export function createTooltip(target: () => HTMLElement) {
+      onSettled(() => {
+        onCleanup(() => hide(target()));
+      });
+    }

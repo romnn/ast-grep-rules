@@ -270,6 +270,44 @@ snapshots:
       style: secondary
       start: 75
       end: 76
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().with_context(|| {\n        \"Could not parse header\"\n    })?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse header\""
+      style: primary
+      start: 78
+      end: 102
+    - source: open_csv().with_context
+      style: secondary
+      start: 41
+      end: 64
+    - source: |-
+        open_csv().with_context(|| {
+                "Could not parse header"
+            })
+      style: secondary
+      start: 41
+      end: 109
+    - source: |-
+        (|| {
+                "Could not parse header"
+            })
+      style: secondary
+      start: 64
+      end: 109
+    - source: |-
+        || {
+                "Could not parse header"
+            }
+      style: secondary
+      start: 65
+      end: 108
+    - source: |-
+        {
+                "Could not parse header"
+            }
+      style: secondary
+      start: 68
+      end: 108
   "fn read_rows() -> eyre::Result<()> {\n    open_csv().wrap_err(\"Could not parse header\")?;\n    Ok(())\n}\n":
     labels:
     - source: "\"Could not parse header\""
@@ -418,6 +456,62 @@ snapshots:
       style: secondary
       start: 76
       end: 77
+  "fn read_rows() -> eyre::Result<()> {\n    open_csv().wrap_err_with(|| {\n        format!(\"Could not parse the price list that the shop exported at {path}, line {line}\")\n    })?;\n    Ok(())\n}\n":
+    labels:
+    - source: "\"Could not parse the price list that the shop exported at {path}, line {line}\""
+      style: primary
+      start: 87
+      end: 165
+    - source: open_csv().wrap_err_with
+      style: secondary
+      start: 41
+      end: 65
+    - source: |-
+        open_csv().wrap_err_with(|| {
+                format!("Could not parse the price list that the shop exported at {path}, line {line}")
+            })
+      style: secondary
+      start: 41
+      end: 173
+    - source: |-
+        (|| {
+                format!("Could not parse the price list that the shop exported at {path}, line {line}")
+            })
+      style: secondary
+      start: 65
+      end: 173
+    - source: |-
+        || {
+                format!("Could not parse the price list that the shop exported at {path}, line {line}")
+            }
+      style: secondary
+      start: 66
+      end: 172
+    - source: |-
+        {
+                format!("Could not parse the price list that the shop exported at {path}, line {line}")
+            }
+      style: secondary
+      start: 69
+      end: 172
+    - source: format
+      style: secondary
+      start: 79
+      end: 85
+    - source: >-
+        format!("Could not parse the price list that the shop exported at {path}, line
+        {line}")
+      style: secondary
+      start: 79
+      end: 166
+    - source: ("Could not parse the price list that the shop exported at {path}, line {line}")
+      style: secondary
+      start: 86
+      end: 166
+    - source: (
+      style: secondary
+      start: 86
+      end: 87
   "fn unavailable() -> Status {\n    tonic::Status::unavailable(format!(\"Could not reach {host}\"))\n}\n":
     labels:
     - source: "\"Could not reach {host}\""

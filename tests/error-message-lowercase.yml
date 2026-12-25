@@ -73,6 +73,16 @@ valid:
         assert_eq!(label, "Checkout");
         let total = sum_column("Price total");
     }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        // Only what the closure returns is the message.
+        open_csv().wrap_err_with(|| {
+            let column = "Price";
+            record("Skipped");
+            format!("parse column {column} failed")
+        })?;
+        Ok(())
+    }
 invalid:
   - |
     fn read_rows() -> eyre::Result<()> {
@@ -164,4 +174,19 @@ invalid:
   - |
     fn unavailable() -> Status {
         tonic::Status::unavailable(format!("Could not reach {host}"))
+    }
+  # rustfmt gives a long closure body a block.
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().wrap_err_with(|| {
+            format!("Could not parse the price list that the shop exported at {path}, line {line}")
+        })?;
+        Ok(())
+    }
+  - |
+    fn read_rows() -> eyre::Result<()> {
+        open_csv().with_context(|| {
+            "Could not parse header"
+        })?;
+        Ok(())
     }
