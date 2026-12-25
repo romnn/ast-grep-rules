@@ -84,6 +84,54 @@ snapshots:
       style: secondary
       start: 114
       end: 124
+  "#[cfg(test)]\nmod tests {\n    fn check_rows(rows: &[usize]) {\n        while running() {\n            fn check(row: usize) -> eyre::Result<()> {\n                if row != 3 {\n                    eyre::bail!(\"the row should hold three cells\");\n                }\n                Ok(())\n            }\n        }\n    }\n}\n":
+    labels:
+    - source: eyre::bail!("the row should hold three cells")
+      style: primary
+      start: 192
+      end: 238
+    - source: |-
+        if row != 3 {
+                            eyre::bail!("the row should hold three cells");
+                        }
+      style: secondary
+      start: 158
+      end: 257
+    - source: |-
+        {
+                            eyre::bail!("the row should hold three cells");
+                        }
+      style: secondary
+      start: 170
+      end: 257
+    - source: eyre::bail!("the row should hold three cells");
+      style: secondary
+      start: 192
+      end: 239
+    - source: "#[cfg(test)]"
+      style: secondary
+      start: 0
+      end: 12
+    - source: |-
+        mod tests {
+            fn check_rows(rows: &[usize]) {
+                while running() {
+                    fn check(row: usize) -> eyre::Result<()> {
+                        if row != 3 {
+                            eyre::bail!("the row should hold three cells");
+                        }
+                        Ok(())
+                    }
+                }
+            }
+        }
+      style: secondary
+      start: 13
+      end: 312
+    - source: eyre::bail
+      style: secondary
+      start: 192
+      end: 202
   "#[cfg(test)]\nmod tests {\n    fn shipping(weight: u32) -> eyre::Result<()> {\n        if weight < 20 {\n            Ok(())\n        } else if weight > 500 {\n            eyre::bail!(\"the parcel is too heavy to ship\");\n        } else {\n            Ok(())\n        }\n    }\n}\n":
     labels:
     - source: eyre::bail!("the parcel is too heavy to ship")

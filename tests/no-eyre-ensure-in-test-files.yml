@@ -12,6 +12,17 @@ valid:
         anyhow::ensure!(width * height > 0.0, "a shape needs an area");
         Ok(())
     }
+  # The timeout of a loop that polls.
+  - |
+    fn wait_until_ready(ready_file: &Path, deadline: Instant) -> eyre::Result<()> {
+        loop {
+            if ready_file.exists() {
+                return Ok(());
+            }
+            eyre::ensure!(Instant::now() < deadline, "the server never became ready");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
 invalid:
   # Qualified, imported and through `color_eyre`.
   - |

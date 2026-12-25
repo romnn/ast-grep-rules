@@ -8,7 +8,9 @@ note: |
   carries the source indentation into its value. indoc! keeps the lines on the page and strips
   the leading indentation.
   A single trailing \n and runs of bare \n are separators rather than documents, so they are
-  allowed. A literal with real line breaks is left alone inside a macro's arguments, an attribute
+  allowed. So are texts written with \n that indoc! would change, because their line ends are \r\n
+  or every line is indented, and the literal an attribute such as `#[error("..")]` insists on.
+  A literal with real line breaks is left alone inside a macro's arguments, an attribute
   or a pattern, where a macro such as a SQL query macro may accept only a plain literal.
 rule:
   any:
@@ -25,6 +27,19 @@ rule:
         # whitespace in an `indoc!` body and is likely to be stripped by an editor.
         - not:
             regex: '[\t ]+\\n'
+        # indoc! ends every line with a bare \n.
+        - not:
+            regex: '\\r\\n'
+        # indoc! strips the indentation that all lines share.
+        - not:
+            regex: '^"(?:\\n)*[\t ](?:[^"\\\n]|\\[^n])*(?:(?:\\n)+[\t ](?:[^"\\\n]|\\[^n])*)*(?:\\n)*"$'
+        # `#[doc = ..]` is the one attribute that takes a macro.
+        - not:
+            inside:
+              kind: attribute_item
+              stopBy: end
+              not:
+                regex: '^#\[\s*doc\s*='
     # A literal, cooked or raw, that breaks across source lines. A continuation (`\` before the
     # newline) is an escape rather than string content, so it does not count.
     - all:

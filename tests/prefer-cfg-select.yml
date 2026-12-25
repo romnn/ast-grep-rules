@@ -15,6 +15,32 @@ valid:
     fn on_windows() {}
     #[cfg(not(target_os = "android"))]
     fn off_android() {}
+  # Two gates on items that have nothing to do with each other.
+  - |
+    #[cfg(not(test))]
+    use crate::clock::SystemClock;
+
+    pub struct Reminder;
+
+    #[cfg(test)]
+    mod tests {}
+  # No macro can stand for a field, a variant or a parameter.
+  - |
+    pub struct Handle {
+        #[cfg(unix)]
+        fd: i32,
+        #[cfg(not(unix))]
+        handle: u64,
+    }
+  - |
+    pub enum Source {
+        #[cfg(unix)]
+        Socket(PathBuf),
+        #[cfg(not(unix))]
+        Pipe(String),
+    }
+  - |
+    fn open(#[cfg(unix)] fd: i32, #[cfg(not(unix))] handle: u64) {}
 invalid:
   - |
     pub const fn compression_level(&self) -> u32 {
@@ -35,4 +61,24 @@ invalid:
     #[cfg(not(feature = "gzip"))]
     pub async fn pack(_archive: &Archive) -> Packed {
         Packed::Stored
+    }
+  # The negated gate first, with other attributes and comments around it.
+  - |
+    #[cfg(not(unix))]
+    #[derive(Debug)]
+    pub struct Lock(u64);
+    // Unix locks by descriptor.
+    #[derive(Debug)]
+    #[cfg(unix)]
+    pub struct Lock(i32);
+  - |
+    impl Archive {
+        #[cfg(unix)]
+        fn owner(&self) -> u32 {
+            self.uid
+        }
+        #[cfg(not(unix))]
+        fn owner(&self) -> u32 {
+            0
+        }
     }

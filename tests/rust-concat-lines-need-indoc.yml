@@ -2,11 +2,22 @@ id: rust-concat-lines-need-indoc
 valid:
   - |
     fn header() { let row = concat!("name", ",price"); }
+  # indoc! takes one literal, so env! has no place in it.
+  - |
+    const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\nbuilt ", env!("BUILD_DATE"));
   - |
     const HEADER: &str = indoc! {"
         name
         price
     "};
+  # indoc! would change these texts.
+  - |
+    const REQUEST: &str = concat!("GET / HTTP/1.1\r\n", "Host: shop.example\r\n", "\r\n");
+  - |
+    const LIST: &str = concat!("  - apples\n", "  - pears\n");
 invalid:
   - |
     fn header() { let rows = concat!("name\n", "price\n"); }
+  # Only some lines are indented.
+  - |
+    const LIST: &str = concat!("fruit:\n", "  - apples\n");

@@ -63,6 +63,31 @@ valid:
             Ok(())
         }
     }
+  # With a further condition it still destructures.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn coupon(code: Option<&str>) -> eyre::Result<()> {
+            if let Some(code) = code && !code.is_empty() {
+                eyre::bail!("no coupon expected, got {code}");
+            }
+            Ok(())
+        }
+    }
+  # The timeout of a loop that polls.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn wait_until_ready(ready_file: &Path, deadline: Instant) -> eyre::Result<()> {
+            while !ready_file.exists() {
+                if Instant::now() >= deadline {
+                    eyre::bail!("the server never became ready");
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            Ok(())
+        }
+    }
 invalid:
   # A guard that bails, with and without a trailing semicolon.
   - |
@@ -96,6 +121,21 @@ invalid:
                 eyre::bail!("the parcel is too heavy to ship");
             } else {
                 Ok(())
+            }
+        }
+    }
+  # A function inside a loop asserts on its own.
+  - |
+    #[cfg(test)]
+    mod tests {
+        fn check_rows(rows: &[usize]) {
+            while running() {
+                fn check(row: usize) -> eyre::Result<()> {
+                    if row != 3 {
+                        eyre::bail!("the row should hold three cells");
+                    }
+                    Ok(())
+                }
             }
         }
     }

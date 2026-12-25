@@ -5,10 +5,28 @@ message: 'concat!() glues line fragments together — use indoc! {"..."} and wri
 note:
   "Splitting a document across concat!() arguments buys the same thing indoc! gives — source lines
   that match the output — while forcing every line to carry its own quotes, comma, and trailing \\n.
-  The joined text is also invisible to a reader scanning for it."
+  The joined text is also invisible to a reader scanning for it. A concat!() with any other argument,
+  such as env!(), is not reported, since indoc! takes a single literal, and neither is text with
+  \\r\\n line ends or with every line indented, which indoc! would change."
 rule:
   pattern: concat!($$$ARGS)
   has:
-    stopBy: end
-    kind: string_literal
-    regex: '\\n'
+    kind: token_tree
+    all:
+      - has:
+          kind: string_literal
+          regex: '\\n'
+      # indoc! strips the indentation that all lines share.
+      - has:
+          kind: string_literal
+          regex: '^"[^ \t]'
+    not:
+      has:
+        not:
+          any:
+            - kind: string_literal
+              not: { regex: '\\r\\n' }
+            - kind: raw_string_literal
+            - kind: line_comment
+            - kind: block_comment
+            - regex: '^[(),\[\]{}]$'

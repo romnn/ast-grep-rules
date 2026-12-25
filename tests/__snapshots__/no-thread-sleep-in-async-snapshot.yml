@@ -6,6 +6,10 @@ snapshots:
       style: primary
       start: 29
       end: 75
+    - source: async
+      style: secondary
+      start: 0
+      end: 5
     - source: |-
         async fn poll_server() {
             std::thread::sleep(Duration::from_millis(250));
@@ -19,6 +23,10 @@ snapshots:
       style: primary
       start: 29
       end: 70
+    - source: async
+      style: secondary
+      start: 0
+      end: 5
     - source: |-
         async fn poll_server() {
             thread::sleep(Duration::from_millis(250));
@@ -26,3 +34,63 @@ snapshots:
       style: secondary
       start: 0
       end: 73
+  "fn poll_server() {\n    retry(async || {\n        std::thread::sleep(Duration::from_millis(250));\n    });\n}\n":
+    labels:
+    - source: std::thread::sleep(Duration::from_millis(250))
+      style: primary
+      start: 48
+      end: 94
+    - source: |-
+        async || {
+                std::thread::sleep(Duration::from_millis(250));
+            }
+      style: secondary
+      start: 29
+      end: 101
+  "fn poll_server() {\n    tokio::spawn(async move {\n        std::thread::sleep(Duration::from_millis(250));\n    });\n}\n":
+    labels:
+    - source: std::thread::sleep(Duration::from_millis(250))
+      style: primary
+      start: 57
+      end: 103
+    - source: |-
+        async move {
+                std::thread::sleep(Duration::from_millis(250));
+            }
+      style: secondary
+      start: 36
+      end: 110
+  "pub async fn poll_server() {\n    std::thread::sleep(Duration::from_millis(250));\n}\n":
+    labels:
+    - source: std::thread::sleep(Duration::from_millis(250))
+      style: primary
+      start: 33
+      end: 79
+    - source: async
+      style: secondary
+      start: 4
+      end: 9
+    - source: |-
+        pub async fn poll_server() {
+            std::thread::sleep(Duration::from_millis(250));
+        }
+      style: secondary
+      start: 0
+      end: 82
+  "pub(crate) async unsafe fn poll_server() {\n    std::thread::sleep(Duration::from_millis(250));\n}\n":
+    labels:
+    - source: std::thread::sleep(Duration::from_millis(250))
+      style: primary
+      start: 47
+      end: 93
+    - source: async unsafe
+      style: secondary
+      start: 11
+      end: 23
+    - source: |-
+        pub(crate) async unsafe fn poll_server() {
+            std::thread::sleep(Duration::from_millis(250));
+        }
+      style: secondary
+      start: 0
+      end: 96

@@ -10,6 +10,83 @@ snapshots:
       style: secondary
       start: 0
       end: 24
+    - source: |-
+        pub async fn pack(archive: &Archive) -> Packed {
+            compress(archive).await
+        }
+      style: secondary
+      start: 25
+      end: 103
+    - source: |
+        #[cfg(feature = "gzip")]
+        pub async fn pack(archive: &Archive) -> Packed {
+            compress(archive).await
+        }
+
+        /// Stores the archive as is, since this build has no compression.
+        #[cfg(not(feature = "gzip"))]
+        pub async fn pack(_archive: &Archive) -> Packed {
+            Packed::Stored
+        }
+      style: secondary
+      start: 0
+      end: 273
+  "#[cfg(not(unix))]\n#[derive(Debug)]\npub struct Lock(u64);\n// Unix locks by descriptor.\n#[derive(Debug)]\n#[cfg(unix)]\npub struct Lock(i32);\n":
+    labels:
+    - source: "#[cfg(not(unix))]"
+      style: primary
+      start: 0
+      end: 17
+    - source: "#[cfg(unix)]"
+      style: secondary
+      start: 103
+      end: 115
+    - source: pub struct Lock(u64);
+      style: secondary
+      start: 35
+      end: 56
+    - source: |
+        #[cfg(not(unix))]
+        #[derive(Debug)]
+        pub struct Lock(u64);
+        // Unix locks by descriptor.
+        #[derive(Debug)]
+        #[cfg(unix)]
+        pub struct Lock(i32);
+      style: secondary
+      start: 0
+      end: 138
+  "impl Archive {\n    #[cfg(unix)]\n    fn owner(&self) -> u32 {\n        self.uid\n    }\n    #[cfg(not(unix))]\n    fn owner(&self) -> u32 {\n        0\n    }\n}\n":
+    labels:
+    - source: "#[cfg(not(unix))]"
+      style: primary
+      start: 88
+      end: 105
+    - source: "#[cfg(unix)]"
+      style: secondary
+      start: 19
+      end: 31
+    - source: |-
+        fn owner(&self) -> u32 {
+                self.uid
+            }
+      style: secondary
+      start: 36
+      end: 83
+    - source: |-
+        {
+            #[cfg(unix)]
+            fn owner(&self) -> u32 {
+                self.uid
+            }
+            #[cfg(not(unix))]
+            fn owner(&self) -> u32 {
+                0
+            }
+        }
+      style: secondary
+      start: 13
+      end: 152
   "pub const fn compression_level(&self) -> u32 {\n    #[cfg(feature = \"gzip\")]\n    {\n        self.level\n    }\n    #[cfg(not(feature = \"gzip\"))]\n    0\n}\n":
     labels:
     - source: "#[cfg(not(feature = \"gzip\"))]"
@@ -20,3 +97,22 @@ snapshots:
       style: secondary
       start: 51
       end: 75
+    - source: |-
+        {
+                self.level
+            }
+      style: secondary
+      start: 80
+      end: 106
+    - source: |-
+        {
+            #[cfg(feature = "gzip")]
+            {
+                self.level
+            }
+            #[cfg(not(feature = "gzip"))]
+            0
+        }
+      style: secondary
+      start: 45
+      end: 148
