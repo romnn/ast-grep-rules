@@ -41,6 +41,10 @@ The `postinstall` hook replaces `.ast-grep/shared` with the packs you list. Comm
 1. Add the tool to `mise.toml`, naming one or more packs (for example, `install rust solid`):
 
     ```toml
+    [settings]
+    # Makes mise write mise.lock, which pins the release.
+    lockfile = true
+
     [tools."github:romnn/ast-grep-rules"]
     version = "latest"
     minimum_release_age = "0"
@@ -48,6 +52,9 @@ The `postinstall` hook replaces `.ast-grep/shared` with the packs you list. Comm
     postinstall.when = "always"
     postinstall.run = 'sh "$MISE_TOOL_INSTALL_PATH/install" rust'
     ```
+
+    The hook needs a POSIX shell, and mise runs hooks with `cmd` on Windows. If people work on your
+    repository there, use the [git submodule](#as-a-git-submodule) instead.
 
 2. Point `sgconfig.yaml` at `.ast-grep/shared` (plus your own rules directory, if you have one):
 
